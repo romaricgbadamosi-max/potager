@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Potager</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Potager">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#17331f;--soft:#4d6653;--tint:#e9f5dc;--line:#c4dbb8;--field:#4f9f3f;--hill:#86c65a;--sky:#ffd964;--soil:#6d432b;--hot:#cf3018;--title:#3b2a00;--sun:#fff3c0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1c14;--ink:#eaf5e4;--soft:#a9c2ac;--tint:#193224;--line:#31533c;--field:#1f5130;--hill:#2b6a3c;--sky:#1c3a5a;--soil:#4a2f20;--hot:#d63a20;--title:#fff;--sun:#e8eefc}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1c14;--ink:#eaf5e4;--soft:#a9c2ac;--tint:#193224;--line:#31533c;--field:#1f5130;--hill:#2b6a3c;--sky:#1c3a5a;--soil:#4a2f20;--hot:#d63a20;--title:#fff;--sun:#e8eefc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.05;margin:0}h2{font-size:32px}h3{font-size:20px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--tint);padding:8px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:#fff}.quiet{background:none;text-decoration:underline;text-underline-offset:3px}
+input,textarea,select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+label{display:block;font-weight:700;margin-top:14px}
+.soft{color:var(--soft)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.wrap{max-width:760px;margin:auto;padding:28px 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{position:relative;background:var(--sky);overflow:hidden}
+#top>svg{position:absolute;inset:0;width:100%;height:100%}
+#top h1{position:relative;font-size:32px;padding:16px 16px 0;max-width:1240px;margin:auto;color:var(--title)}
+#home{display:grid}
+#plots{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px 18px;max-width:900px;margin:auto;align-items:stretch}
+#plots button{display:flex;flex-direction:column;justify-content:flex-end;position:relative;background:none;color:#fff;padding:0;text-align:center;line-height:1.2;border-radius:14px;overflow:hidden}
+#plots svg{display:block;width:100%;height:auto}
+#plots span{display:flex;flex-direction:column;justify-content:space-between;min-height:68px;margin-top:-1px;background:var(--soil);padding:2px 6px 8px;font-size:14px;overflow-wrap:anywhere}
+#plots em{font-style:normal}#plots i{display:block;flex:none;height:6px;border-radius:3px;background:#0005;margin:5px 6px 0;overflow:hidden}#plots b{display:block;height:100%;background:#ffd964}
+#pick h2{margin-bottom:12px}
+#crumb{position:relative;display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin:auto;padding:6px 12px 0;min-height:50px}#crumb:empty{display:none}#crumb button{background:#fffd;color:#17331f;padding:6px 12px}#crumb [aria-current]{background:#17331f;color:#fff}
+#all{margin-top:34px}#q{margin-top:12px}.list button{padding:8px 12px}
+.chips{display:flex;gap:6px;margin:6px 0 14px}.chips button{flex:1;padding:6px 4px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#draw{width:100%;font-size:20px;min-height:60px;margin-top:4px}
+#quest{background:var(--tint);border-radius:18px;padding:20px;margin-top:4px}#quest h3{font-size:28px;margin:4px 0 10px}#quest .row{margin-top:16px}#quest .go{flex:1;font-size:18px;min-height:56px}
+#quest p+p{margin-top:8px}#quest #q-5{background:var(--bg)}
+@media(min-width:1000px){#home{grid-template-columns:1.2fr 1fr;min-height:calc(100vh - 84px)}#pick{width:100%;max-width:600px}}
+</style>
+<main id="v-home"><div id="home">
+<section id="top"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="330" cy="42" r="26" fill="var(--sun)"/><path d="M0 74Q90 30 200 66T400 58V300H0Z" fill="var(--hill)"/><path d="M0 104Q140 74 260 98T400 90V300H0Z" fill="var(--field)"/></svg>
+<h1>Le Potager</h1><div id="crumb"></div><div id="plots"></div></section>
+<section id="pick" class="wrap"><h2 id="p-title"></h2>
+<div id="ask"><p>J’ai combien de temps</p><div class="chips" id="c-time"></div><p>Mon énergie</p><div class="chips" id="c-nrj"></div>
+<button class="go" id="draw">Choisis pour moi</button><button class="quiet" id="direct" style="width:100%"></button></div>
+<div id="quest" hidden></div><p id="net" class="soft" style="margin-top:14px" role="status"></p>
+<div id="all"><h3 id="l-title"></h3><input id="q" type="search" aria-label="Chercher une activité" placeholder="Chercher"><ul class="list" id="todo"></ul></div></section>
+</div></main>
+
+<style>
+#v-run{min-height:calc(100vh - 84px);background:linear-gradient(var(--sky) 0 38%,var(--hill) 38% 52%,var(--field) 52%);display:grid;align-content:center;justify-items:center;text-align:center;padding:20px 16px}
+#v-run .card{background:var(--bg);border-radius:24px;padding:22px 20px;width:100%;max-width:460px}
+#plant{width:220px;height:176px;display:block}
+#clock{font:700 clamp(64px,20vw,96px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+#v-run .row{justify-content:center;margin-top:16px}#v-run .row button{flex:1}
+</style>
+<main id="v-run" hidden><svg id="plant" viewBox="0 0 100 80" aria-hidden="true"></svg><div class="card"><h2 id="r-name"></h2><p id="r-step" class="soft" style="margin:8px 0 12px"></p><div id="clock" role="timer"></div><p id="r-sub" class="soft"></p><div class="row"><button id="pause"></button><button class="go" id="stop">J’ai fini</button></div><label for="rem">Bip de rappel</label><select id="rem"><option value="0">Jamais</option><option value="15">Toutes les 15 min</option><option value="20">Toutes les 20 min</option><option value="30">Toutes les 30 min</option></select><p class="soft" style="font-size:14px;margin-top:6px">Le bip marche seulement quand cette page est à l’écran.</p></div></main>
+
+<style>
+.list{list-style:none;padding:0;margin:14px 0 28px}.list li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}.list div{flex:1;overflow-wrap:anywhere}.list small{display:block;font-size:14px;color:var(--soft)}
+.sk button,.list button{flex:none}.sk{display:flex;align-items:center;justify-content:space-between;gap:10px}
+</style>
+<style>
+#quick{display:flex;gap:10px;margin:18px 0 6px}#quick button{flex:none}
+#acts{margin:18px 0}#acts>div{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:2px solid var(--line);margin-left:calc(var(--d)*18px)}#acts>div>span{flex:1;overflow-wrap:anywhere}#acts .cat>span{font:600 19px/1.2 "Baloo 2","Nunito Sans",sans-serif}#acts small{display:block;font:400 14px/1.4 "Nunito Sans",sans-serif;color:var(--soft)}#acts button{flex:none;padding:8px 12px}
+</style>
+<main id="v-acts" class="wrap" hidden><h2>Mon arbre</h2><form id="quick"><input id="k-name" maxlength="60" aria-label="Nouvelle idée" placeholder="Une idée à ne pas oublier"><button class="go">Noter</button></form><p class="soft">Note maintenant, range plus tard.</p><div id="acts"></div><div class="row"><button id="newsk">Ajouter une catégorie</button><button id="io">Importer ou sauvegarder</button></div></main>
+
+<style>
+#bars{margin:22px 0 28px}#bars div{margin:10px 0 0 calc(var(--d)*18px)}#bars p{display:flex;justify-content:space-between;gap:10px}#bars i{display:block;height:12px;border-radius:6px;background:var(--hill);min-width:4px}#bars .top i{background:var(--hot);height:18px}#bars .top p{font-weight:700}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:180px;margin:18px 0 28px}#week div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:14px}#week i{display:block;background:var(--hill);border-radius:8px 8px 0 0;margin-top:2px}#week .now i{background:var(--hot)}
+#total{font:700 48px/1 "Baloo 2",sans-serif}
+</style>
+<main id="v-log" class="wrap" hidden><h2>Journal</h2><div class="chips" id="c-per" style="margin-top:16px"></div><p><span id="total"></span></p><div id="bars"></div><h3>7 derniers jours, en minutes</h3><div id="week"></div><h3>Séances</h3><ul class="list" id="log"></ul></main>
+
+<style>
+#nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;gap:6px;padding:10px 12px 14px;z-index:5}#nav button{flex:1;max-width:200px;background:none}#nav [aria-current=page]{background:var(--ink);color:var(--bg)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 16px;width:max-content;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center;z-index:9;font-weight:700}#toast button{background:none;text-decoration:underline;color:inherit}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(460px,calc(100% - 24px));padding:22px;max-height:90%}dialog::backdrop{background:#0b1a10b0}dialog .row{margin-top:18px}dialog .go{flex:1}
+</style>
+<nav id="nav"><button data-v="home">Potager</button><button data-v="acts">Arbre</button><button data-v="log">Journal</button></nav>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="d-end"><form><h2>Récolte</h2><label for="e-min">Minutes vraiment faites</label><input id="e-min" type="number" min="1" max="600" inputmode="numeric" required><div id="e-fix" hidden><p class="soft" style="margin:10px 0 6px">Chrono oublié ? Choisis la bonne durée :</p><div class="row" id="e-ch"></div></div><label for="e-note">Où reprendre la prochaine fois ?</label><textarea id="e-note" rows="3" maxlength="400" placeholder="Ex. mesure 12, main gauche à 60 bpm"></textarea><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Continuer</button></div><button type="button" class="quiet" id="e-drop">Jeter cette séance</button></form></dialog>
+<dialog id="d-act"><form><h2>Activité</h2><label for="a-name">Nom</label><input id="a-name" maxlength="60" required><label for="a-step">Premier geste, très concret</label><input id="a-step" maxlength="140" placeholder="Ex. ouvrir le piano et poser le métronome"><label for="a-skill">Catégorie</label><select id="a-skill"></select><label for="a-min">Temps minimum utile (minutes)</label><input id="a-min" type="number" min="1" max="240" inputmode="numeric" required><label for="a-nrj">Énergie demandée</label><select id="a-nrj"><option value="1">Faisable à plat</option><option value="2">Il faut être en forme</option></select><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><button type="button" class="quiet" id="a-del">Supprimer</button></form></dialog>
+<dialog id="d-sk"><form><h2>Catégorie</h2><label for="s-name">Nom</label><input id="s-name" maxlength="30" required><label for="s-par">Rangée dans</label><select id="s-par"></select><label for="s-crop">Plante</label><select id="s-crop"></select><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><div class="row" id="s-ord"><button type="button" data-mv="-1" style="flex:1">Monter</button><button type="button" data-mv="1" style="flex:1">Descendre</button></div><button type="button" id="s-sub" style="margin-top:12px;width:100%">Ajouter une sous-catégorie</button><button type="button" class="quiet" id="s-del">Supprimer</button></form></dialog>
+
+<dialog id="d-io"><form><h2>Importer ou sauvegarder</h2><label for="i-txt">Colle ici une liste ou une sauvegarde</label><textarea id="i-txt" rows="9" placeholder="Musique
+  Piano
+    Oreille musicale
+      - Sonofield"></textarea><p class="soft" style="margin-top:8px">Décale chaque sous-catégorie. Un tiret au début d’une ligne en fait une activité.</p><div class="row"><button class="go">Importer</button><button type="button" data-close>Fermer</button></div><button type="button" id="i-copy" style="margin-top:12px;width:100%">Copier ma sauvegarde</button></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CROPS=['Tournesol','Tomate','Blé','Lavande','Carotte','Citrouille'];
+// Départ : chaque entrée peut être remplacée par un document du même id.
+const BASE={
+'sk-mus':{kind:'sk',name:'Musique',par:'',crop:0,o:0},
+'sk-piano':{kind:'sk',name:'Piano',par:'sk-mus',crop:0,o:1},
+'sk-oreil':{kind:'sk',name:'Compétence auditive',par:'sk-mus',crop:5,o:2},
+'sk-prod':{kind:'sk',name:'Production',par:'sk-mus',crop:1,o:3},
+'sk-ecr':{kind:'sk',name:'Écriture',par:'sk-mus',crop:3,o:4},
+'sk-comp':{kind:'sk',name:'Composition et harmonie',par:'sk-mus',crop:2,o:5},
+'sk-lect':{kind:'sk',name:'Lecture de partition',par:'sk-piano',crop:2,o:6},
+'sk-tech':{kind:'sk',name:'Technique',par:'sk-piano',crop:4,o:7},
+'sk-maths':{kind:'sk',name:'Maths',par:'',crop:2,o:8},
+'sk-philo':{kind:'sk',name:'Philo',par:'',crop:3,o:9},
+'sk-esth':{kind:'sk',name:'Esthétique',par:'sk-philo',crop:0,o:10},
+'sk-lang':{kind:'sk',name:'Philosophie du langage',par:'sk-philo',crop:3,o:11},
+'sk-psy':{kind:'sk',name:'Psychanalyse',par:'sk-philo',crop:1,o:12},
+'sk-lgs':{kind:'sk',name:'Langues',par:'',crop:1,o:13},
+'sk-all':{kind:'sk',name:'Allemand',par:'sk-lgs',crop:4,o:14},
+'sk-ang':{kind:'sk',name:'Anglais',par:'sk-lgs',crop:2,o:15},
+'sk-poker':{kind:'sk',name:'Poker',par:'',crop:5,o:16},
+'sk-code':{kind:'sk',name:'Code',par:'',crop:4,o:17},
+'sk-bar':{kind:'sk',name:'Bar',par:'',crop:1,o:18},
+'sk-corps':{kind:'sk',name:'Corps',par:'',crop:5,o:19},
+'ac-dech':{kind:'ac',name:'Déchiffrer une partition facile',step:'Ouvre une partition jamais jouée et joue 4 mesures, très lentement.',skill:'sk-lect',min:5,nrj:2},
+'ac-sono':{kind:'ac',name:'Sonofield',step:'Ouvre l’appli et fais un seul exercice d’intervalles.',skill:'sk-oreil',min:5,nrj:1},
+'ac-tech':{kind:'ac',name:'Exercice au métronome',step:'Assieds-toi au piano et lance le métronome à un tempo confortable.',skill:'sk-tech',min:10,nrj:1},
+'ac-comp':{kind:'ac',name:'Avancer une compo',step:'Ouvre FL Studio et réécoute ton dernier projet une fois, en entier.',skill:'sk-prod',min:25,nrj:2},
+'ac-text':{kind:'ac',name:'Écrire 8 lignes',step:'Note le premier objet que tu vois. Il doit être dans la ligne 1.',skill:'sk-ecr',min:5,nrj:1},
+'ac-math':{kind:'ac',name:'Refaire une preuve de tête',step:'Prends une feuille et écris juste l’énoncé du théorème.',skill:'sk-maths',min:15,nrj:2},
+'ac-def':{kind:'ac',name:'Réviser des définitions',step:'Ouvre ton dernier cours et récite une définition avant de la lire.',skill:'sk-maths',min:5,nrj:1},
+'ac-lire':{kind:'ac',name:'Lire 3 pages de philo',step:'Ouvre le livre à ton marque-page et garde un crayon en main.',skill:'sk-philo',min:10,nrj:1},
+'ac-arg':{kind:'ac',name:'Reconstruire un argument',step:'Écris la conclusion en une phrase, puis cherche les prémisses.',skill:'sk-philo',min:15,nrj:2},
+'ac-ckt':{kind:'ac',name:'Réciter des cocktails',step:'Choisis un cocktail et dis verre, ingrédients et doses à voix haute.',skill:'sk-bar',min:5,nrj:1},
+'ac-gest':{kind:'ac',name:'Travailler les gestes du bar',step:'Remplis une bouteille d’eau et verse 4 cl sans doseur, puis vérifie.',skill:'sk-bar',min:10,nrj:2},
+'ac-marc':{kind:'ac',name:'Marcher sans écouteurs',step:'Mets tes chaussures. C’est tout pour l’instant.',skill:'sk-corps',min:15,nrj:1},
+'ac-harm':{kind:'ac',name:'Analyser une progression',step:'Choisis un morceau et note seulement ses quatre premiers accords.',skill:'sk-comp',min:10,nrj:2},
+'ac-ba':{kind:'ac',name:'Bachelorarbeit',step:'Ouvre le fichier et relis juste le dernier paragraphe.',skill:'sk-maths',min:25,nrj:2},
+'ac-haus':{kind:'ac',name:'Hausarbeit de psychanalyse',step:'Ouvre le plan et choisis une seule section.',skill:'sk-psy',min:25,nrj:2},
+'ac-prag':{kind:'ac',name:'Devoir de pragmatique',step:'Ouvre le devoir et écris une phrase, même mauvaise.',skill:'sk-lang',min:15,nrj:2},
+'ac-fict':{kind:'ac',name:'Relire une note sur la fiction',step:'Ouvre une note du séminaire et résume-la en une phrase.',skill:'sk-esth',min:10,nrj:1},
+'ac-voca':{kind:'ac',name:'Réviser du vocabulaire allemand',step:'Ouvre ton index de vocabulaire et cache la traduction.',skill:'sk-all',min:5,nrj:1},
+'ac-voce':{kind:'ac',name:'Réviser du vocabulaire anglais',step:'Ouvre ton index de vocabulaire et cache la traduction.',skill:'sk-ang',min:5,nrj:1},
+'ac-pok':{kind:'ac',name:'Revoir une main',step:'Note une main dont tu doutes : positions, cartes, mises.',skill:'sk-poker',min:10,nrj:1},
+'ac-papp':{kind:'ac',name:'Avancer Pianoapp',step:'Ouvre le projet et lis la première ligne de « à faire ».',skill:'sk-code',min:25,nrj:2},
+'ac-mob':{kind:'ac',name:'Étirements',step:'Mets-toi au sol, sur le dos, et respire trois fois.',skill:'sk-corps',min:5,nrj:1}};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('potager-'+k));localStorage.setItem('potager-'+k,JSON.stringify(v))}catch{return null}};
+let docs=LS('docs')||{},dirty=LS('dirty')||{},opt={t:15,n:1,rem:20,per:1,...LS('opt')},cur=null,mark=0,col=null,view='home',edit=null,quest=null,seen=[],left=2,only=null,rung=false,ac=null,toastT;
+const get=id=>{const d=docs[id]||BASE[id];return d&&!d.gone?d:null};
+const all=k=>[...new Set([...Object.keys(BASE),...Object.keys(docs)])].map(id=>({id,...(get(id)||{})})).filter(d=>d.kind===k);
+const skills=()=>all('sk').sort((a,b)=>(a.o??99)-(b.o??99)),acts=()=>all('ac'),sess=()=>all('se').sort((a,b)=>b.at-a.at);
+const uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Le temps est la seule unité. Une séance compte dans sa catégorie et dans toutes celles au-dessus.
+const raw=id=>docs[id]||BASE[id];
+const kids=p=>skills().filter(s=>(get(s.par)?s.par:null)===(p||null));
+const chain=id=>{const r=[],seen=new Set();while(id&&raw(id)&&!seen.has(id)){seen.add(id);if(get(id))r.push(id);id=raw(id).par}return r};
+const catOf=s=>{const a=raw(s.act);return a?.kind==='sk'?s.act:a?a.skill:s.skill};
+const inCat=(id,c)=>!c||chain(id).includes(c);
+const path=id=>chain(id).reverse().map(i=>raw(i).name).join(' › ');
+const sums=f=>{const m={};sess().forEach(s=>{if(!f||f(s))chain(catOf(s)).forEach(c=>m[c]=(m[c]||0)+s.min)});return m};
+const STEP=[0,60,300,600,1200,3000,6000,12000,30000,60000,600000];
+const prog=m=>{let i=0;while(i<STEP.length-2&&m>=STEP[i+1])i++;return{p:Math.min(1,(m-STEP[i])/(STEP[i+1]-STEP[i])),next:STEP[i+1]}};
+const stage=m=>m>=1200?4:m>=300?3:m>=60?2:m?1:0;
+const fmt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+
+// Enregistrement : copie locale immédiate, puis base en ligne, une écriture à la fois par document.
+const busy={};
+const push=async id=>{if(!col||busy[id]||!dirty[id])return;busy[id]=1;const d=docs[id],s=JSON.stringify(d);
+ try{await col.doc(id).set(JSON.parse(s));if(JSON.stringify(docs[id])===s)delete dirty[id];LS('dirty',dirty);busy[id]=0;if(dirty[id])push(id);else net()}
+ catch(e){busy[id]=0;net('Pas encore synchronisé : gardé sur cet appareil.')}};
+const save=(id,d)=>{docs[id]=d;dirty[id]=1;LS('docs',docs);LS('dirty',dirty);push(id);render()};
+const net=(m='')=>{$('net').textContent=m};
+const connect=async()=>{if(!window.claude)return net('Tes données restent sur cet appareil. Sauvegarde-les de temps en temps dans Arbre.');
+ const t=setTimeout(()=>net('Synchronisation indisponible pour l’instant : tout est gardé sur cet appareil.'),10000);
+ try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id();
+  if(!db||!id){clearTimeout(t);return net('Non connecté : tes séances restent sur cet appareil.')}
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{const n=s.metadata.fromCache?{...docs}:{};s.docs.forEach(d=>n[d.id]=d.data());for(const k in dirty)n[k]=docs[k];docs=n;
+   if(!s.metadata.fromCache){clearTimeout(t);net();Object.keys(dirty).forEach(push)}LS('docs',docs);render()},
+   ()=>{clearTimeout(t);col=null;net('Synchronisation coupée : gardé sur cet appareil. Rouvre la page pour réessayer.')})
+ }catch{clearTimeout(t);net('Synchronisation indisponible : gardé sur cet appareil.')}};
+
+const plantOne=(c,s,x,k=1)=>{const h=[0,12,24,36,44][s]*k,y=70-h,g='#2f7a34',lf='#6fbf45';
+ if(s<1)return`<ellipse cx="${x}" cy="70" rx="5" ry="2.5" fill="#3f2616"/>`;
+ let o=`<path d="M${x} 70Q${x-2} ${70-h/2} ${x} ${y}" stroke="${g}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ for(let i=1;i<=s;i++){const q=70-h*i/(s+1),w=5+s*1.4;o+=`<path d="M${x} ${q}q${-w} -1 ${-w} -${w}q${w} 0 ${w} ${w}" fill="${lf}"/><path d="M${x} ${q}q${w} -1 ${w} -${w}q${-w} 0 ${-w} ${w}" fill="#4da23c"/>`}
+ if(s<3)return o;const r=s===4?1.25:1,C=(a,b,z,f)=>`<circle cx="${a}" cy="${b}" r="${z}" fill="${f}"/>`;
+ if(c===0){for(let i=0;i<10;i++)o+=`<ellipse cx="${x}" cy="${y-7*r}" rx="${2.2*r}" ry="${4*r}" fill="#ffc928" transform="rotate(${i*36} ${x} ${y})"/>`;o+=C(x,y,4.5*r,'#6b3b14')}
+ if(c===1)o+=C(x-6,y+13,4.5*r,'#e5391f')+C(x+6,y+8,4.5*r,'#e5391f')+C(x,y+1,4*r,'#f2583c')+C(x-7,y+11,1.2,'#ffb4a3');
+ if(c===2)for(let i=0;i<5;i++)o+=`<ellipse cx="${x-3}" cy="${y+i*4-4}" rx="${2.2*r}" ry="${3.6*r}" fill="#f0b429" transform="rotate(-25 ${x-3} ${y+i*4-4})"/><ellipse cx="${x+3}" cy="${y+i*4-4}" rx="${2.2*r}" ry="${3.6*r}" fill="#ffd25e" transform="rotate(25 ${x+3} ${y+i*4-4})"/>`;
+ if(c===3)for(let i=0;i<5;i++)o+=C(x-2.5,y+i*3.6-4,2.6*r,'#7a5bd0')+C(x+2.5,y+i*3.6-5,2.6*r,'#a58bf0');
+ if(c===4)o+=`<path d="M${x-6*r} 68h${12*r}q-1 9 ${-6*r} 11q${-5*r} -2 ${-6*r} -11" fill="#ff8a1f"/>`;
+ if(c===5)o+=`<ellipse cx="${x}" cy="68" rx="${11*r}" ry="${8*r}" fill="#ee7a14"/><ellipse cx="${x}" cy="68" rx="${5*r}" ry="${8*r}" fill="#ff9a35"/>`;
+ return o};
+const soil='<path d="M0 72Q50 62 100 72V80H0Z" fill="var(--soil)"/>';
+
+const lastNote=id=>sess().find(s=>s.act===id)?.note;
+const pickOne=()=>{const last={};sess().forEach(s=>chain(catOf(s)).forEach(c=>last[c]??=s.at));
+ const base=acts().filter(a=>inCat(a.skill,only));
+ let c=base.filter(a=>(!opt.t||a.min<=opt.t)&&a.nrj<=opt.n);if(!c.length)c=base;
+ const f=c.filter(a=>!seen.includes(a.id));if(f.length)c=f;
+ if(!c.length)return toast('Ajoute d’abord une activité ici, dans Arbre.');
+ // Une catégorie négligée a plus de chances de sortir.
+ const w=c.map(a=>1+Math.min(7,last[a.skill]?(Date.now()-last[a.skill])/864e5:4));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;
+ quest=c[i].id;seen.push(quest);render();$('pick').scrollIntoView({block:'start'})};
+const start=(id,t)=>{const a=get(id);if(!a)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+ rung=false;mark=0;try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}quest=null;seen=[];left=2;only=null;view='home';save('timer',{kind:'timer',act:id,t,from:Date.now(),acc:0,on:true});scrollTo(0,0)};
+const elapsed=T=>T.acc+(T.on?Math.max(0,Date.now()-T.from):0);
+const beep=()=>{try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}catch{}};
+let drawn='';
+const tick=()=>{const T=get('timer');if(!T)return;const e=Math.floor(elapsed(T)/1000),g=T.t*60,s=g?Math.abs(g-e):e,over=g&&e>=g;
+ $('clock').textContent=(over&&s?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ $('r-sub').textContent=!T.on?'En pause':over?(e-g>900?'Toujours dessus ? Sinon, arrête et corrige la durée.':'Objectif atteint. Tu peux t’arrêter ou continuer.'):g?'Objectif : '+T.t+' min':e>5400?'Toujours dessus ? Sinon, arrête et corrige la durée.':'Chrono libre';
+ const k0=opt.rem?Math.floor(e/(opt.rem*60)):0;if(k0>mark&&T.on&&e-k0*opt.rem*60<3)beep();mark=k0;
+ if(over&&!rung){rung=true;if(T.on&&e-g<3)beep()}
+ const p=Math.min(1,e/(g||1500)),st=1+Math.min(3,Math.floor(p*4)),c=get(catOf({act:T.act}))?.crop||0,k=st+'-'+c;
+ if(k!==drawn){drawn=k;$('plant').innerHTML=soil+plantOne(c,st,50,1.3)}};
+
+const toast=(m,undo)=>{clearTimeout(toastT);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Annuler';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;toastT=setTimeout(()=>t.hidden=true,6000)};
+const chips=(el,list,k)=>{$(el).innerHTML=list.map(([v,n])=>`<button data-v="${v}" aria-pressed="${opt[k]===v}">${n}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(b){opt[k]=+b.dataset.v;LS('opt',opt);render()}}};
+const del=(id,m)=>{const old=get(id);save(id,{...old,gone:true});toast(m,()=>save(id,old))};
+
+const render=()=>{const T=get('timer'),run=view==='home'&&!!T;
+ $('v-home').hidden=view!=='home'||run;$('v-run').hidden=!run;$('v-acts').hidden=view!=='acts';$('v-log').hidden=view!=='log';
+ $('nav').querySelectorAll('button').forEach(b=>{b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.v==='home')b.textContent=T?'Chrono':'Potager'});
+ const tot=sums();if(cur&&!get(cur))cur=null;
+ if(run){const a=get(T.act)||{name:'Activité'};$('r-name').textContent=a.name;const n=lastNote(T.act);$('r-step').textContent=n?'Reprends ici : '+n:a.step||'';$('pause').textContent=T.on?'Pause':'Reprendre';$('rem').value=opt.rem;tick()}
+ else if(view==='home'){
+  const K=kids(cur),show=K.length?K:cur?[{id:cur,...get(cur)}]:[];
+  $('crumb').innerHTML=cur?`<button data-c="">Tout</button>`+chain(cur).reverse().map(i=>`<button data-c="${esc(i)}"${i===cur?' aria-current="page"':''}>${esc(get(i)?.name)}</button>`).join(''):'';
+  $('plots').innerHTML=show.map(s=>{const m=tot[s.id]||0,P=prog(m),c=+s.crop||0,g=stage(m);return`<button data-id="${esc(s.id)}" aria-label="${esc(s.name)}, ${fmt(m)}"><svg viewBox="0 ${g>2?4:16} 100 ${g>2?76:64}" aria-hidden="true">${soil}${[20,50,80].map(q=>plantOne(c,g,q)).join('')}</svg><span>${esc(s.name)}<em>${fmt(m)}</em><i><b style="width:${Math.round(P.p*100)}%"></b></i></span></button>`}).join('');
+  $('p-title').textContent=cur?get(cur).name:'Tu t’ennuies ?';$('direct').hidden=!cur;$('direct').textContent=cur?'Lancer le chrono sans choisir d’activité':'';
+  $('l-title').textContent=cur?'Dans '+get(cur).name:'Tout ce que je peux faire';list();
+  chips('c-time',[[5,'5 min'],[15,'15'],[30,'30'],[60,'60'],[0,'Libre']],'t');chips('c-nrj',[[1,'À plat'],[2,'En forme']],'n');
+  const a=quest&&get(quest);$('quest').hidden=!a;$('ask').hidden=!!a;
+  if(a){const n=lastNote(quest);$('quest').innerHTML=`<p class="soft">${esc(path(a.skill)||'À trier')}</p><h3>${esc(a.name)}</h3><p><b>Premier geste :</b> ${esc(a.step||'Prépare ce qu’il te faut.')}</p>${n?`<p><b>Tu en étais là :</b> ${esc(n)}</p>`:''}<div class="row"><button class="go" id="q-go">${opt.t?'Lancer '+opt.t+' min':'Lancer le chrono'}</button>${opt.t!==5?'<button id="q-5">Juste 5 min</button>':''}</div><div class="row">${left?`<button class="quiet" id="q-re">Autre chose (${left})</button>`:'<span class="soft">Fini de piocher : 5 minutes de celle-ci suffisent.</span>'}<button class="quiet" id="q-no">Retour</button></div>`}}
+ if(view==='acts'){const A=acts(),it=(a,d)=>`<div style="--d:${d}"><span>${esc(a.name)}</span><button data-ed="${esc(a.id)}">Modifier</button></div>`,
+  walk=(p,d)=>kids(p).map(s=>`<div class="cat" style="--d:${d}"><span>${esc(s.name)}<small>${fmt(tot[s.id]||0)}</small></span><button data-add="${esc(s.id)}" aria-label="Ajouter une activité dans ${esc(s.name)}">+</button><button data-sk="${esc(s.id)}">Modifier</button></div>`+A.filter(a=>a.skill===s.id).map(a=>it(a,d+1)).join('')+walk(s.id,d+1)).join(''),
+  loose=A.filter(a=>!get(a.skill));$('acts').innerHTML=(loose.length?`<div class="cat" style="--d:0"><span>À trier</span></div>`+loose.map(a=>it(a,1)).join(''):'')+walk(null,0)}
+ if(view==='log'){const S=sess(),D=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d}),key=d=>new Date(d).toDateString(),m=D.map(d=>S.filter(s=>key(s.at)===key(d)).reduce((a,s)=>a+s.min,0)),M=Math.max(30,...m);
+  chips('c-per',[[1,'Aujourd’hui'],[7,'7 jours'],[0,'Tout']],'per');
+  const from=opt.per===1?+D[6]:opt.per===7?+D[0]:0,ok=s=>s.at>=from,P=sums(ok),all=S.filter(ok).reduce((a,s)=>a+s.min,0);
+  $('total').textContent=fmt(all);
+  const bar=(p,d)=>kids(p).filter(s=>P[s.id]).sort((a,b)=>P[b.id]-P[a.id]).map(s=>`<div class="${d?'':'top'}" style="--d:${d}"><p><span>${esc(s.name)}</span><span>${fmt(P[s.id])}</span></p><i style="width:calc((100% + var(--d)*18px)*${P[s.id]/all})"></i></div>`+bar(s.id,d+1)).join('');
+  $('bars').innerHTML=bar(null,0)||'<p class="soft">Rien sur cette période pour l’instant. Cinq minutes suffisent pour planter quelque chose.</p>';
+  $('week').innerHTML=D.map((d,i)=>`<div class="${i===6?'now':''}">${m[i]||''}<i style="height:${Math.max(2,m[i]/M*115)}px"></i>${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div>`).join('');
+  $('log').innerHTML=S.slice(0,100).map(s=>`<li><div>${esc(s.name)}, ${fmt(+s.min)}<small>${esc(path(catOf(s))||'À trier')}</small><small>${new Date(s.at).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${s.note?`<small>À reprendre : ${esc(s.note)}</small>`:''}</div><button data-x="${esc(s.id)}">Supprimer</button></li>`).join('')||'<li class="soft">Ta première séance apparaîtra ici.</li>'}
+};
+const list=()=>{const q=$('q').value.trim().toLowerCase(),T=get('timer');$('todo').innerHTML=acts().filter(a=>inCat(a.skill,cur)).map(a=>({...a,p:path(a.skill)||'À trier'})).filter(a=>(a.name+' '+a.p).toLowerCase().includes(q)).sort((a,b)=>a.p.localeCompare(b.p,'fr')).map(a=>`<li><div>${esc(a.name)}<small>${esc(a.p)}</small></div><button class="go" data-go="${esc(a.id)}"${T?' disabled':''}>Lancer</button></li>`).join('')||'<li class="soft">Aucune activité ici.</li>'};
+const cats=(not,none)=>`<option value="">${none}</option>`+skills().filter(s=>!not||!chain(s.id).includes(not)).map(s=>[path(s.id),s.id]).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([p,i])=>`<option value="${esc(i)}">${esc(p)}</option>`).join('');
+const openAct=(id,sk)=>{edit=id;const a=id?get(id):{skill:sk};$('a-skill').innerHTML=cats(null,'À trier');$('a-name').value=a.name||'';$('a-step').value=a.step||'';$('a-skill').value=get(a.skill)?a.skill:'';$('a-min').value=a.min||5;$('a-nrj').value=a.nrj||1;$('a-del').hidden=!id;$('d-act').showModal()};
+const openSk=(id,par)=>{edit=id;const s=id?get(id):{par};$('s-crop').innerHTML=CROPS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');$('s-par').innerHTML=cats(id,'Tout en haut');$('s-name').value=s.name||'';$('s-par').value=get(s.par)?s.par:'';$('s-crop').value=s.crop??skills().length%6;$('s-del').hidden=$('s-sub').hidden=$('s-ord').hidden=!id;if(!$('d-sk').open)$('d-sk').showModal()};
+const num=(i,a,b)=>Math.min(b,Math.max(a,Math.round(+$(i).value)||a));
+
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render();scrollTo(0,0)}};
+$('draw').onclick=()=>{only=cur;pickOne()};$('direct').onclick=()=>start(cur,opt.t);$('q').oninput=list;
+const go=c=>{cur=c||null;quest=null;seen=[];left=2;$('q').value='';render()};
+$('crumb').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.c)};$('todo').onclick=e=>{const g=e.target.dataset.go;if(g)start(g,opt.t)};
+$('rem').onchange=()=>{opt.rem=+$('rem').value;mark=1e9;LS('opt',opt)};
+$('plots').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.id!==cur)go(b.dataset.id)};
+$('quest').onclick=e=>{const i=e.target.id;if(i==='q-go')start(quest,opt.t);if(i==='q-5')start(quest,5);if(i==='q-re'){left--;pickOne()}if(i==='q-no'){quest=null;render()}};
+$('acts').onclick=e=>{const d=e.target.dataset;if(d.sk)openSk(d.sk);if(d.ed)openAct(d.ed);if(d.add)openAct(null,d.add)};
+$('quick').onsubmit=e=>{e.preventDefault();const n=$('k-name').value.trim();if(!n)return;$('k-name').value='';save(uid('ac'),{kind:'ac',name:n,step:'',skill:'',min:5,nrj:1})};$('s-sub').onclick=()=>openSk(null,edit);$('newsk').onclick=()=>openSk(null);
+$('log').onclick=e=>{const x=e.target.dataset.x;if(x)del(x,'Séance supprimée.')};
+$('pause').onclick=()=>{const T=get('timer');save('timer',T.on?{...T,on:false,acc:elapsed(T)}:{...T,on:true,from:Date.now()})};
+const fix=()=>{const T=get('timer'),r=Math.min(600,Math.max(1,Math.round(elapsed(T)/60000))),o=[...new Set([T.t,...[15,30,45,60,90].filter(x=>x<r&&x>=(T.t||0)),r])].filter(x=>x&&x<=r).slice(0,5);$('e-fix').hidden=!(r>(T.t||60)+5);$('e-ch').innerHTML=o.map(x=>`<button type="button" data-m="${x}">${fmt(x)}</button>`).join('');return r};
+$('e-ch').onclick=e=>{const m=e.target.dataset.m;if(m)$('e-min').value=m};
+$('stop').onclick=()=>{$('e-min').value=fix();$('e-note').value='';$('d-end').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const submit=(d,f)=>$(d).querySelector('form').onsubmit=e=>{e.preventDefault();f();$(d).close()};
+submit('d-end',()=>{const T=get('timer');if(!T)return;const a=get(T.act)||{name:'Activité',skill:''},s={kind:'se',act:T.act,skill:a.kind==='sk'?T.act:a.skill||'',name:a.name,min:num('e-min',1,600),note:$('e-note').value.trim(),at:Date.now()};
+ save(uid('se'),s);save('timer',{kind:'timer',gone:true});toast('+'+fmt(s.min)+' : '+(chain(catOf(s)).map(i=>raw(i).name).join(', ')||'À trier'))});
+$('e-drop').onclick=()=>{$('d-end').close();del('timer','Séance jetée.')};
+submit('d-act',()=>save(edit||uid('ac'),{kind:'ac',name:$('a-name').value.trim()||'Sans nom',step:$('a-step').value.trim(),skill:$('a-skill').value,min:num('a-min',1,240),nrj:+$('a-nrj').value}));
+$('a-del').onclick=()=>{$('d-act').close();del(edit,'Activité supprimée.')};
+submit('d-sk',()=>save(edit||uid('sk'),{kind:'sk',name:$('s-name').value.trim()||'Sans nom',par:$('s-par').value,crop:+$('s-crop').value,o:edit?get(edit).o??99:Date.now()}));
+$('s-del').onclick=()=>{const id=edit,old=get(id),up=get(old.par)?old.par:'',n={},back={[id]:old};
+ kids(id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,par:up}});acts().filter(a=>a.skill===id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,skill:up}});n[id]={...old,par:up,gone:true};
+ $('d-sk').close();const c=Object.keys(n).length-1;many(n);toast(c?'Supprimée. Son contenu est monté d’un niveau.':'Catégorie supprimée.',()=>many(back))};
+$('s-ord').onclick=e=>{const v=+e.target.dataset.mv;if(!v)return;const L=kids(get(edit).par).map(k=>k.id),i=L.indexOf(edit),j=i+v;if(j<0||j>=L.length)return toast(v<0?'Déjà en premier.':'Déjà en dernier.');
+ [L[i],L[j]]=[L[j],L[i]];const n={};L.forEach((k,o)=>n[k]={...get(k),o});$('d-sk').close();many(n);toast(get(edit).name+(v<0?' est monté.':' est descendu.'))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+const many=n=>{Object.assign(docs,n);Object.keys(n).forEach(k=>dirty[k]=1);LS('docs',docs);LS('dirty',dirty);Object.keys(n).forEach(push);render()};
+const restore=o=>{const n={};for(const [k,d] of Object.entries(o.docs||{})){if(!/^(sk|ac|se)-[\w-]+$/.test(k)||!d||!['sk','ac','se'].includes(d.kind))continue;
+  n[k]={...d};if(d.kind!=='sk')n[k].min=Math.min(600,Math.max(1,+d.min||1));if(d.kind==='se')n[k].at=+d.at||Date.now()}return n};
+const parse=t=>{const n={},st=[];let c=0;for(const l of t.split('\n')){if(!l.trim())continue;const ind=l.replace(/\t/g,'    ').search(/\S/),act=/^\s*[-*•]/.test(l),name=l.replace(/^\s*[-*•]?\s*/,'').trim().slice(0,60);if(!name)continue;
+  while(st.length&&st[st.length-1].ind>=ind)st.pop();const p=st.length?st[st.length-1].id:'',same=e=>e.name.toLowerCase()===name.toLowerCase();
+  if(act){if(!acts().some(a=>a.skill===p&&same(a)))n[uid('ac')+c++]={kind:'ac',name,step:'',skill:p,min:5,nrj:1};continue}
+  let id=skills().find(k=>(k.par||'')===p&&same(k))?.id||Object.keys(n).find(k=>n[k].kind==='sk'&&n[k].par===p&&same(n[k]));
+  if(!id){id=uid('sk')+c;n[id]={kind:'sk',name,par:p,crop:c%6,o:Date.now()+c};c++}st.push({ind,id})}return n};
+$('io').onclick=()=>{$('i-txt').value='';$('d-io').showModal()};
+$('d-io').querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('i-txt').value.trim();if(!t)return;let n;if(t[0]==='{'){try{n=restore(JSON.parse(t))}catch{return toast('Sauvegarde illisible : recopie-la en entier.')}}else n=parse($('i-txt').value);
+ $('d-io').close();const k=Object.keys(n).length;if(k)many(n);toast(k?k+' éléments importés.':'Rien de nouveau à importer.')};
+$('i-copy').onclick=async()=>{const o={...docs};delete o.timer;$('i-txt').value=JSON.stringify({potager:1,docs:o});$('i-txt').select();try{await navigator.clipboard.writeText($('i-txt').value);$('i-copy').textContent='Copié : colle-la dans Notes'}catch{$('i-copy').textContent='Copie le texte sélectionné ci-dessus'}};
+const F=['i-txt','e-min','e-note','a-name','a-step','a-skill','a-min','a-nrj','s-name','s-crop','s-par','k-name','q'];
+const boot=d=>{if(d?.view)view=d.view;cur=d?.cur||null;mark=1e9;quest=d?.quest||null;left=d?.left??2;render();
+ if(d?.dlg){if(d.dlg==='d-act')openAct(d.edit);else if(d.dlg==='d-sk')openSk(d.edit);else if(d.dlg==='d-io')$('d-io').showModal();else if(get('timer')){fix();$('d-end').showModal()}}
+ if(d?.vals){F.forEach((f,i)=>{if(d.vals[i])$(f).value=d.vals[i]});if(view==='home')list()}
+ setInterval(tick,500);connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,cur,quest,left,edit,dlg:document.querySelector('dialog[open]')?.id,vals:F.map(f=>$(f).value)}));
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
