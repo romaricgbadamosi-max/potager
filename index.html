@@ -35,11 +35,16 @@ label{display:block;margin-top:14px;margin-bottom:4px}
 #quest h3{margin:4px 0 10px}#quest p+p{margin-top:8px}#quest .row{margin-top:14px}#quest .go{flex:1;min-height:58px;font-size:29px}
 .list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:4px dotted var(--tint)}.list div{flex:1;overflow-wrap:anywhere}.list small{display:block;font-size:20px;color:var(--soft)}.list button{flex:none}
 </style>
+<style>
+.obj{list-style:none;margin:0;padding:0}.obj li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:4px dotted var(--tint)}.obj li:first-child{border-top:0;padding-top:0}.obj div{overflow-wrap:anywhere}.obj small{display:block;font-size:20px;color:var(--soft)}.obj .pg{grid-column:2/-1;height:16px;border:4px solid var(--edge)}.obj .pg i{display:block;height:100%;background:#8a55f0}.obj .bt{display:flex;gap:6px;grid-column:2/-1}.obj .bt :first-child{flex:1}.obj .tx{grid-column:2/-1}.obj .pen{width:44px;padding:0;display:grid;place-items:center}
+</style>
 <main id="v-home">
+<section class="win" id="w-res" hidden><h2 class="bar"><span>Partie en cours</span></h2><div class="pad"><p class="soft" id="g-path"></p><p id="g-name" style="font-size:34px;line-height:1"></p><p id="g-note" style="margin-top:8px"></p><div class="row" style="margin-top:12px"><button class="go" id="g-go" style="flex:1;min-height:56px;font-size:25px;white-space:nowrap;padding:2px 6px"></button><button id="g-no">C’est fini</button></div></div></section>
 <section class="win"><h2 class="bar"><span id="t-title">Mon arbre</span></h2><ul class="tree" id="plots"></ul></section>
 <section class="win" id="pick"><h2 class="bar"><span id="p-title">Tu t’ennuies ?</span></h2><div class="pad">
-<div id="ask"><p>J’ai combien de temps</p><div class="chips" id="c-time"></div><p>Mon énergie</p><div class="chips" id="c-nrj"></div><button class="go" id="draw">Choisis pour moi</button><button class="quiet" id="direct"></button></div>
+<div id="ask"><p>Je suis</p><div class="chips" id="c-place"></div><p>J’ai combien de temps</p><div class="chips" id="c-time"></div><p>Mon énergie</p><div class="chips" id="c-nrj"></div><button class="go" id="draw">Choisis pour moi</button><button class="quiet" id="direct"></button></div>
 <div id="quest" hidden></div><p id="net" class="soft" role="status"></p></div></section>
+<section class="win" id="w-ob" hidden><h2 class="bar"><span id="ob-title"></span></h2><div class="pad"><ul class="obj" id="ob-cur"></ul><button id="ob-add" style="width:100%;margin-top:12px">Ajouter un objectif ici</button></div></section>
 <section class="win"><h2 class="bar"><span id="l-title"></span></h2><div class="pad"><input id="q" type="search" aria-label="Chercher une activité" placeholder="Chercher"><ul class="list" id="todo"></ul></div></section>
 </main>
 
@@ -50,6 +55,7 @@ label{display:block;margin-top:14px;margin-bottom:4px}
 @keyframes bob{50%{translate:0 4px}}.bob{animation:bob 1.2s steps(1) infinite}
 </style>
 <main id="v-run" hidden><section class="win"><h2 class="bar"><span id="r-name"></span></h2><svg id="stage" viewBox="0 0 335 186" shape-rendering="crispEdges" aria-hidden="true"></svg><div class="pad"><p id="r-step"></p><div id="clock" role="timer"></div><div id="track"><div id="fill"></div></div><p id="r-sub" class="soft"></p><div class="row"><button id="pause"></button><button class="go" id="stop">J’ai fini</button></div></div></section>
+<section class="win" id="w-run" hidden><h2 class="bar"><span>Tu vises quoi ?</span></h2><div class="pad"><ul class="obj" id="ob-run"></ul></div></section>
 <section class="win"><h2 class="bar"><span>Bip de rappel</span></h2><div class="pad"><select id="rem" aria-label="Bip de rappel"><option value="0">Jamais</option><option value="15">Toutes les 15 min</option><option value="20">Toutes les 20 min</option><option value="30">Toutes les 30 min</option></select><p class="soft" style="margin-top:8px">Le bip marche seulement quand cette page est à l’écran.</p></div></section></main>
 
 <style>
@@ -60,25 +66,29 @@ label{display:block;margin-top:14px;margin-bottom:4px}
 <section class="win"><h2 class="bar"><span>Mon arbre</span></h2><ul class="tree" id="acts"></ul><div class="pad" style="display:grid;gap:10px;border-top:4px solid var(--edge)"><button id="newsk">Ajouter une catégorie</button><button id="io">Importer ou sauvegarder</button></div></section></main>
 
 <style>
-#total{font-size:72px;line-height:1}#bars div{margin:10px 0 0 calc(var(--d)*18px)}#bars p{display:flex;justify-content:space-between;gap:10px}#bars i{display:block;height:12px;background:#8a55f0;min-width:4px;margin-top:2px}#bars .top i{height:20px;background:var(--sel)}#bars .top p{font-size:28px}
+#total{font-size:72px;line-height:1}#bars div{margin:10px 0 0 calc(var(--d)*18px)}#bars p{display:flex;justify-content:space-between;gap:10px}#bars i{display:block;margin-left:calc(var(--d)*-18px);height:12px;background:#8a55f0;min-width:4px;margin-top:2px}#bars .top i{height:20px;background:var(--sel)}#bars .top p{font-size:28px}
 #week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:170px}#week div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:20px}#week i{display:block;background:#8a55f0;margin-top:2px}#week .now i{background:#ffd25e;border:4px solid var(--edge)}#log li:first-child{border-top:0}
 </style>
+<main id="v-obj" hidden><section class="win"><h2 class="bar"><span>Mes objectifs</span></h2><div class="pad"><ul class="obj" id="ob-all"></ul><button class="go" id="ob-new" style="width:100%;min-height:56px;font-size:29px;margin-top:12px">Nouvel objectif</button></div></section>
+<section class="win"><h2 class="bar"><span id="tr-title">Trophées</span></h2><div class="pad"><ul class="obj" id="ob-done"></ul></div></section></main>
 <main id="v-log" hidden><section class="win"><h2 class="bar"><span>Journal</span></h2><div class="pad"><div class="chips" id="c-per"></div><p id="total"></p><div id="bars"></div></div></section>
 <section class="win"><h2 class="bar"><span>7 derniers jours</span></h2><div class="pad"><div id="week"></div><p class="soft" style="margin-top:8px">En minutes</p></div></section>
 <section class="win"><h2 class="bar"><span>Séances</span></h2><div class="pad"><ul class="list" id="log"></ul></div></section></main>
 
-<nav id="nav"><button data-v="home">Accueil</button><button data-v="acts">Arbre</button><button data-v="log">Journal</button></nav>
+<nav id="nav"><button data-v="home">Accueil</button><button data-v="acts">Arbre</button><button data-v="obj">Objectifs</button><button data-v="log">Journal</button></nav>
 <div id="toast" role="status" hidden></div>
 <style>
-#nav{position:fixed;inset:auto 0 0;z-index:5;background:#12052b;display:flex;justify-content:center;gap:8px;padding:10px 12px 12px}#nav button{flex:1;max-width:190px;background:#4b2a94;color:#f1e6ff;border-color:#8a55f0}#nav [aria-current=page]{background:#f1e6ff;color:#12052b}
+#nav{position:fixed;inset:auto 0 0;z-index:5;background:#12052b;display:flex;justify-content:center;gap:6px;padding:10px 8px 12px}#nav button{flex:1 1 auto;padding:2px 4px;font-size:clamp(18px,5.6vw,23px);max-width:190px;background:#4b2a94;color:#f1e6ff;border-color:#8a55f0}#nav [aria-current=page]{background:#f1e6ff;color:#12052b}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9;background:#12052b;color:#f1e6ff;border:4px solid #8a55f0;padding:8px 14px;width:max-content;max-width:calc(100% - 32px);display:flex;gap:12px;align-items:center}#toast button{background:#ffd25e;color:#12052b;flex:none}
 dialog{border:4px solid var(--edge);background:var(--win);color:var(--ink);width:min(440px,calc(100% - 28px));padding:0;max-height:92%;box-shadow:6px 6px 0 #12052b}dialog::backdrop{background:#12052bcc}dialog form{padding:0 16px 16px}dialog .bar{margin:0 -16px}dialog .row{margin-top:16px}dialog .go{flex:1}
 </style>
 
-<dialog id="d-end"><form><h2 class="bar"><span>Séance terminée</span></h2><label for="e-min">Minutes vraiment faites</label><input id="e-min" type="number" min="1" max="600" inputmode="numeric" required><div id="e-fix" hidden><p class="soft" style="margin:10px 0 6px">Chrono oublié ? Choisis la bonne durée :</p><div class="row" id="e-ch"></div></div><label for="e-note">Où reprendre la prochaine fois ?</label><textarea id="e-note" rows="3" maxlength="400" placeholder="Ex. mesure 12, main gauche à 60 bpm"></textarea><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Continuer</button></div><button type="button" class="quiet" id="e-drop">Jeter cette séance</button></form></dialog>
-<dialog id="d-act"><form><h2 class="bar"><span>Activité</span></h2><label for="a-name">Nom</label><input id="a-name" maxlength="60" required><label for="a-step">Premier geste, très concret</label><input id="a-step" maxlength="140" placeholder="Ex. ouvrir le piano et poser le métronome"><label for="a-skill">Catégorie</label><select id="a-skill"></select><label for="a-min">Temps minimum utile (minutes)</label><input id="a-min" type="number" min="1" max="240" inputmode="numeric" required><label for="a-nrj">Énergie demandée</label><select id="a-nrj"><option value="1">Faisable à plat</option><option value="2">Il faut être en forme</option></select><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><button type="button" class="quiet" id="a-del">Supprimer</button></form></dialog>
+<dialog id="d-end"><form><h2 class="bar"><span>Séance terminée</span></h2><label for="e-min">Minutes vraiment faites</label><input id="e-min" type="number" min="1" max="600" inputmode="numeric" required><div id="e-fix" hidden><p class="soft" style="margin:10px 0 6px">Chrono oublié ? Choisis la bonne durée :</p><div class="row" id="e-ch"></div></div><p style="margin:14px 0 4px" id="m-lab">C’était comment ?</p><div class="chips" id="e-mood" role="group" aria-labelledby="m-lab"></div><label for="e-note">Où reprendre la prochaine fois ?</label><textarea id="e-note" rows="3" maxlength="400" placeholder="Ex. mesure 12, main gauche à 60 bpm"></textarea><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Continuer</button></div><button type="button" class="quiet" id="e-drop">Jeter cette séance</button></form></dialog>
+<dialog id="d-act"><form><h2 class="bar"><span>Activité</span></h2><label for="a-name">Nom</label><input id="a-name" maxlength="60" required><label for="a-step">Premier geste, très concret</label><input id="a-step" maxlength="140" placeholder="Ex. ouvrir le piano et poser le métronome"><label for="a-skill">Catégorie</label><select id="a-skill"></select><label for="a-min">Temps minimum utile (minutes)</label><input id="a-min" type="number" min="1" max="240" inputmode="numeric" required><label for="a-nrj">Énergie demandée</label><select id="a-nrj"><option value="1">Faisable à plat</option><option value="2">Il faut être en forme</option></select><label for="a-place">Faisable où</label><select id="a-place"><option value="0">Partout, même dehors</option><option value="1">Chez moi seulement</option></select><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><button type="button" class="quiet" id="a-del">Supprimer</button></form></dialog>
 <dialog id="d-sk"><form><h2 class="bar"><span>Catégorie</span></h2><label for="s-name">Nom</label><input id="s-name" maxlength="30" required><label for="s-par">Rangée dans</label><select id="s-par"></select><label for="s-crop">Icône</label><select id="s-crop"></select><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><div class="row" id="s-ord"><button type="button" data-mv="-1" style="flex:1">Monter</button><button type="button" data-mv="1" style="flex:1">Descendre</button></div><button type="button" id="s-sub" style="margin-top:12px;width:100%">Ajouter une sous-catégorie</button><button type="button" class="quiet" id="s-del">Supprimer</button></form></dialog>
 
+<dialog id="d-ob"><form><h2 class="bar"><span>Objectif</span></h2><label for="o-name">Ce que je veux réussir</label><input id="o-name" maxlength="90" required placeholder="Ex. jouer les mesures 1 à 16 sans erreur"><label for="o-skill">Catégorie</label><select id="o-skill"></select><label for="o-rar">Niveau</label><select id="o-rar"></select><label for="o-h">Heures à atteindre (facultatif)</label><input id="o-h" type="number" min="0" max="9999" step="0.5" inputmode="decimal"><p class="soft" style="margin-top:6px">Avec des heures, la barre se remplit toute seule grâce au chrono.</p><div class="row"><button class="go">Enregistrer</button><button type="button" data-close>Annuler</button></div><button type="button" class="quiet" id="o-del">Supprimer</button></form></dialog>
+<dialog id="d-win"><form><h2 class="bar"><span>Objectif réussi</span></h2><div id="w-gem" style="display:grid;place-items:center;padding:22px 0 8px"></div><p id="w-rar" style="text-align:center;font-size:40px;line-height:1"></p><p id="w-name" style="text-align:center;margin-top:8px;overflow-wrap:anywhere"></p><div class="row"><button class="go">Je prends</button><button type="button" id="w-undo">Pas encore</button></div></form></dialog>
 <dialog id="d-io"><form><h2 class="bar"><span>Importer ou sauvegarder</span></h2><label for="i-txt">Colle ici une liste ou une sauvegarde</label><textarea id="i-txt" rows="9" placeholder="Musique
   Piano
     Oreille musicale
@@ -120,30 +130,30 @@ const BASE={
 'sk-code':{kind:'sk',name:'Code',par:'',ico:4,o:17},
 'sk-bar':{kind:'sk',name:'Bar',par:'',ico:5,o:18},
 'sk-corps':{kind:'sk',name:'Corps',par:'',ico:6,o:19},
-'ac-dech':{kind:'ac',name:'Déchiffrer une partition facile',step:'Ouvre une partition jamais jouée et joue 4 mesures, très lentement.',skill:'sk-lect',min:5,nrj:2},
+'ac-dech':{kind:'ac',name:'Déchiffrer une partition facile',step:'Ouvre une partition jamais jouée et joue 4 mesures, très lentement.',skill:'sk-lect',min:5,nrj:2,lieu:1},
 'ac-sono':{kind:'ac',name:'Sonofield',step:'Ouvre l’appli et fais un seul exercice d’intervalles.',skill:'sk-oreil',min:5,nrj:1},
-'ac-tech':{kind:'ac',name:'Exercice au métronome',step:'Assieds-toi au piano et lance le métronome à un tempo confortable.',skill:'sk-tech',min:10,nrj:1},
-'ac-comp':{kind:'ac',name:'Avancer une compo',step:'Ouvre FL Studio et réécoute ton dernier projet une fois, en entier.',skill:'sk-prod',min:25,nrj:2},
+'ac-tech':{kind:'ac',name:'Exercice au métronome',step:'Assieds-toi au piano et lance le métronome à un tempo confortable.',skill:'sk-tech',min:10,nrj:1,lieu:1},
+'ac-comp':{kind:'ac',name:'Avancer une compo',step:'Ouvre FL Studio et réécoute ton dernier projet une fois, en entier.',skill:'sk-prod',min:25,nrj:2,lieu:1},
 'ac-text':{kind:'ac',name:'Écrire 8 lignes',step:'Note le premier objet que tu vois. Il doit être dans la ligne 1.',skill:'sk-ecr',min:5,nrj:1},
 'ac-math':{kind:'ac',name:'Refaire une preuve de tête',step:'Prends une feuille et écris juste l’énoncé du théorème.',skill:'sk-maths',min:15,nrj:2},
 'ac-def':{kind:'ac',name:'Réviser des définitions',step:'Ouvre ton dernier cours et récite une définition avant de la lire.',skill:'sk-maths',min:5,nrj:1},
 'ac-lire':{kind:'ac',name:'Lire 3 pages de philo',step:'Ouvre le livre à ton marque-page et garde un crayon en main.',skill:'sk-philo',min:10,nrj:1},
 'ac-arg':{kind:'ac',name:'Reconstruire un argument',step:'Écris la conclusion en une phrase, puis cherche les prémisses.',skill:'sk-philo',min:15,nrj:2},
 'ac-ckt':{kind:'ac',name:'Réciter des cocktails',step:'Choisis un cocktail et dis verre, ingrédients et doses à voix haute.',skill:'sk-bar',min:5,nrj:1},
-'ac-gest':{kind:'ac',name:'Travailler les gestes du bar',step:'Remplis une bouteille d’eau et verse 4 cl sans doseur, puis vérifie.',skill:'sk-bar',min:10,nrj:2},
+'ac-gest':{kind:'ac',name:'Travailler les gestes du bar',step:'Remplis une bouteille d’eau et verse 4 cl sans doseur, puis vérifie.',skill:'sk-bar',min:10,nrj:2,lieu:1},
 'ac-marc':{kind:'ac',name:'Marcher sans écouteurs',step:'Mets tes chaussures. C’est tout pour l’instant.',skill:'sk-corps',min:15,nrj:1},
 'ac-harm':{kind:'ac',name:'Analyser une progression',step:'Choisis un morceau et note seulement ses quatre premiers accords.',skill:'sk-comp',min:10,nrj:2},
-'ac-ba':{kind:'ac',name:'Bachelorarbeit',step:'Ouvre le fichier et relis juste le dernier paragraphe.',skill:'sk-maths',min:25,nrj:2},
-'ac-haus':{kind:'ac',name:'Hausarbeit de psychanalyse',step:'Ouvre le plan et choisis une seule section.',skill:'sk-psy',min:25,nrj:2},
-'ac-prag':{kind:'ac',name:'Devoir de pragmatique',step:'Ouvre le devoir et écris une phrase, même mauvaise.',skill:'sk-lang',min:15,nrj:2},
+'ac-ba':{kind:'ac',name:'Bachelorarbeit',step:'Ouvre le fichier et relis juste le dernier paragraphe.',skill:'sk-maths',min:25,nrj:2,lieu:1},
+'ac-haus':{kind:'ac',name:'Hausarbeit de psychanalyse',step:'Ouvre le plan et choisis une seule section.',skill:'sk-psy',min:25,nrj:2,lieu:1},
+'ac-prag':{kind:'ac',name:'Devoir de pragmatique',step:'Ouvre le devoir et écris une phrase, même mauvaise.',skill:'sk-lang',min:15,nrj:2,lieu:1},
 'ac-fict':{kind:'ac',name:'Relire une note sur la fiction',step:'Ouvre une note du séminaire et résume-la en une phrase.',skill:'sk-esth',min:10,nrj:1},
 'ac-voca':{kind:'ac',name:'Réviser du vocabulaire allemand',step:'Ouvre ton index de vocabulaire et cache la traduction.',skill:'sk-all',min:5,nrj:1},
 'ac-voce':{kind:'ac',name:'Réviser du vocabulaire anglais',step:'Ouvre ton index de vocabulaire et cache la traduction.',skill:'sk-ang',min:5,nrj:1},
 'ac-pok':{kind:'ac',name:'Revoir une main',step:'Note une main dont tu doutes : positions, cartes, mises.',skill:'sk-poker',min:10,nrj:1},
-'ac-papp':{kind:'ac',name:'Avancer Pianoapp',step:'Ouvre le projet et lis la première ligne de « à faire ».',skill:'sk-code',min:25,nrj:2},
-'ac-mob':{kind:'ac',name:'Étirements',step:'Mets-toi au sol, sur le dos, et respire trois fois.',skill:'sk-corps',min:5,nrj:1}};
+'ac-papp':{kind:'ac',name:'Avancer Pianoapp',step:'Ouvre le projet et lis la première ligne de « à faire ».',skill:'sk-code',min:25,nrj:2,lieu:1},
+'ac-mob':{kind:'ac',name:'Étirements',step:'Mets-toi au sol, sur le dos, et respire trois fois.',skill:'sk-corps',min:5,nrj:1,lieu:1}};
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('potager-'+k));localStorage.setItem('potager-'+k,JSON.stringify(v))}catch{return null}};
-let docs=LS('docs')||{},dirty=LS('dirty')||{},opt={t:15,n:1,rem:20,per:1,...LS('opt')},cur=null,mark=0,col=null,view='home',edit=null,quest=null,seen=[],left=2,only=null,rung=false,ac=null,toastT;
+let docs=LS('docs')||{},dirty=LS('dirty')||{},opt={t:15,n:1,rem:20,per:1,p:0,pl:{},...LS('opt')},cur=null,mark=0,col=null,view='home',edit=null,quest=null,seen=[],left=2,only=null,rung=false,ac=null,toastT;
 const get=id=>{const d=docs[id]||BASE[id];return d&&!d.gone?d:null};
 const all=k=>[...new Set([...Object.keys(BASE),...Object.keys(docs)])].map(id=>({id,...(get(id)||{})})).filter(d=>d.kind===k);
 const skills=()=>all('sk').sort((a,b)=>(a.o??99)-(b.o??99)),acts=()=>all('ac'),sess=()=>all('se').sort((a,b)=>b.at-a.at);
@@ -181,14 +191,27 @@ const px=(g,s,f)=>g.split(' ').map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x=
 const icoOf=id=>{const s=raw(id);return ICONS[s?.ico??BASE[id]?.ico??11]||ICONS[11]};
 const icon=(id,w=24)=>`<svg class="ic" width="${w}" height="${w}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${px(icoOf(id)[1],1,'currentColor')}</svg>`;
 const scene=c=>{const music=chain(c).includes('sk-mus');return`<rect width="335" height="186" fill="#4b2a94"/><path fill="#2a1258" d="M0 170V96h40V76h50v20h30v24h60V84h40V68h50v24h65v78z"/><path fill="#f1e6ff" d="M268 16h24v8h8v24h-8v8h-24v-8h-8V24h8z"/><path fill="#c9a9ff" d="M272 26h8v8h-8zM284 40h6v6h-6zM36 34h4v4h-4zM112 22h4v4h-4zM172 48h4v4h-4zM214 26h4v4h-4zM20 62h4v4h-4z"/><path fill="#8a55f0" d="M0 166h335v8H0z"/><path fill="#12052b" d="M0 174h335v12H0z"/><g class="bob" transform="translate(32 40)">${px(HERO,9)}</g><g transform="translate(168 ${music?78:118})">${px(music?PIANO:DESK,8)}</g>${music?`<g class="bob" transform="translate(196 34)">${px(NOTE,5)}</g>`:`<g transform="translate(220 62)">${px(icoOf(c)[1],7,'#ffd25e')}</g>`}`};
-const lastNote=id=>sess().find(s=>s.act===id)?.note;
+const lastNote=id=>{const s=sess().find(s=>s.act===id);return s&&!s.done?s.note:''};
+// Lieu : l'appli retient ta réponse par tranche de 3 h, en semaine et le week-end.
+const slot=()=>{const d=new Date();return(d.getDay()%6?'s':'w')+Math.floor(d.getHours()/3)};
+const lieu=a=>a.lieu??BASE[a.id]?.lieu??0;
+// Partie en cours : la dernière séance de moins de 14 jours où tu as noté la suite.
+const resume=()=>{const vu=new Set();for(const s of sess()){if(vu.has(s.act))continue;vu.add(s.act);if(s.note&&!s.done&&get(s.act)&&Date.now()-s.at<12096e5)return s}};
+// Avis : une activité qui te plaît sort plus souvent, sans jamais faire disparaître les autres.
+const plaisir=()=>{const m={};sess().forEach(s=>{if(s.mood)(m[s.act]??=[]).push(s.mood)});return id=>{const l=m[id]?.slice(0,5);return l?[0,.6,1,1.7][Math.round(l.reduce((a,b)=>a+b)/l.length)]:1}};
+const FACES=[,['Pénible','######## #......# #.#..#.# #......# #..##..# #.#..#.# #......# ########'],['Correct','######## #......# #.#..#.# #......# #......# #.####.# #......# ########'],['Top','######## #......# #.#..#.# #......# #.#..#.# #..##..# #......# ########']];
+const face=(m,w=24)=>`<svg width="${w}" height="${w}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${px(FACES[m][1],1,'currentColor')}</svg>`;
+const RAR=[['Commun','#b9b3c9','#e6e2f0'],['Peu commun','#35a865','#8fe8b0'],['Rare','#2f7fe0','#9ad0ff'],['Épique','#a13df0','#e0b0ff'],['Légendaire','#f0a000','#ffe28a']];
+const gem=(r,w=32)=>{const R=RAR[r]||RAR[0];return`<svg width="${w}" height="${w}" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#12052b" d="M2 0h6v1h1v1h1v3H9v1H8v1H7v1H6v1H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><path fill="${R[1]}" d="M2 1h6v1h1v3H8v1H7v1H6v1H4V7H3V6H2V5H1V2h1z"/><path fill="${R[2]}" d="M2 1h3v1H4v1H1V2h1zM2 4h1v1H2z"/></svg>`};
+const objs=()=>all('ob').sort((a,b)=>b.rar-a.rar||a.at-b.at),PEN=px(ICONS[8][1],1,'currentColor');
+const objRow=(o,tot)=>{const m=tot[o.skill]||0,g=o.h*60,ok=g&&m>=g;return`<li>${gem(o.rar)}<div${o.done?'':' class="tx"'}>${esc(o.name)}<small>${RAR[o.rar][0]}, ${esc(path(o.skill)||'À trier')}${g?`, ${fmt(Math.min(m,g))} sur ${fmt(g)}`:''}</small></div>${o.done?`<button data-ob-ed="${esc(o.id)}" class="pen" aria-label="Modifier ${esc(o.name)}"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${PEN}</svg></button>`:`<div class="bt"><button data-ob-ok="${esc(o.id)}"${ok?' class="go"':''}>Réussi</button><button data-ob-ed="${esc(o.id)}" class="pen" aria-label="Modifier ${esc(o.name)}"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${PEN}</svg></button></div>`}${g&&!o.done?`<div class="pg"><i style="width:${Math.min(100,m/g*100)}%"></i></div>`:''}</li>`};
 const pickOne=()=>{const last={};sess().forEach(s=>chain(catOf(s)).forEach(c=>last[c]??=s.at));
- const base=acts().filter(a=>inCat(a.skill,only));
+ const base=acts().filter(a=>inCat(a.skill,only)&&(!opt.p||!lieu(a)));
  let c=base.filter(a=>(!opt.t||a.min<=opt.t)&&a.nrj<=opt.n);if(!c.length)c=base;
  const f=c.filter(a=>!seen.includes(a.id));if(f.length)c=f;
- if(!c.length)return toast('Ajoute d’abord une activité ici, dans Arbre.');
+ if(!c.length)return toast(opt.p?'Rien de faisable dehors ici. Change de catégorie ou de lieu.':'Ajoute d’abord une activité ici, dans Arbre.');
  // Une catégorie négligée a plus de chances de sortir.
- const w=c.map(a=>1+Math.min(7,last[a.skill]?(Date.now()-last[a.skill])/864e5:4));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;
+ const pl=plaisir(),w=c.map(a=>(1+Math.min(7,last[a.skill]?(Date.now()-last[a.skill])/864e5:4))*pl(a.id));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;
  quest=c[i].id;seen.push(quest);render();$('pick').scrollIntoView({block:'nearest'})};
 const start=(id,t)=>{const a=get(id);if(!a)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  rung=false;mark=0;try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}quest=null;seen=[];left=2;only=null;view='home';save('timer',{kind:'timer',act:id,t,from:Date.now(),acc:0,on:true});scrollTo(0,0)};
@@ -204,17 +227,20 @@ const tick=()=>{const T=get('timer');if(!T)return;const e=Math.floor(elapsed(T)/
  const c=catOf({act:T.act})||'x';if(c!==drawn){drawn=c;$('stage').innerHTML=scene(c)}};
 
 const toast=(m,undo)=>{clearTimeout(toastT);const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Annuler';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;toastT=setTimeout(()=>t.hidden=true,6000)};
-const chips=(el,list,k)=>{$(el).innerHTML=list.map(([v,n])=>`<button data-v="${v}" aria-pressed="${opt[k]===v}">${n}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(b){opt[k]=+b.dataset.v;LS('opt',opt);render()}}};
+const chips=(el,list,k)=>{$(el).innerHTML=list.map(([v,n])=>`<button data-v="${v}" aria-pressed="${opt[k]===v}">${n}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(b){opt[k]=+b.dataset.v;if(k==='p'){opt.pl[slot()]=opt.p;if(opt.p===2)opt.t=5}LS('opt',opt);render()}}};
 const del=(id,m)=>{const old=get(id);save(id,{...old,gone:true});toast(m,()=>save(id,old))};
 
 const render=()=>{const T=get('timer'),run=view==='home'&&!!T;
- $('v-home').hidden=view!=='home'||run;$('v-run').hidden=!run;$('v-acts').hidden=view!=='acts';$('v-log').hidden=view!=='log';
+ $('v-home').hidden=view!=='home'||run;$('v-run').hidden=!run;$('v-acts').hidden=view!=='acts';$('v-log').hidden=view!=='log';$('v-obj').hidden=view!=='obj';
  $('nav').querySelectorAll('button').forEach(b=>{b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(b.dataset.v==='home')b.textContent=T?'Chrono':'Accueil'});
  const tot=sums();if(cur&&!get(cur))cur=null;
- if(run){const a=get(T.act)||{name:'Activité'};$('r-name').textContent=a.name;const n=lastNote(T.act);$('r-step').textContent=n?'Reprends ici : '+n:a.step||'';$('pause').textContent=T.on?'Pause':'Reprendre';$('rem').value=opt.rem;tick()}
+ if(run){const a=get(T.act)||{name:'Activité'};$('r-name').textContent=a.name;const n=lastNote(T.act);$('r-step').textContent=n?'Reprends ici : '+n:a.step||'';$('pause').textContent=T.on?'Pause':'Reprendre';$('rem').value=opt.rem;const ch=chain(catOf({act:T.act})),O=objs().filter(o=>!o.done&&ch.includes(o.skill)).slice(0,3);$('w-run').hidden=!O.length;$('ob-run').innerHTML=O.map(o=>objRow(o,tot)).join('');tick()}
  else if(view==='home'){
   const open=chain(cur),row=s=>{const o=open.includes(s.id),k=kids(s.id);return`<li><button data-id="${esc(s.id)}"${k.length?` aria-expanded="${o}"`:''}${s.id===cur?' aria-current="true"':''}>${get(s.par)?'':icon(s.id)}<span>${esc(s.name)}</span><em>${fmt(tot[s.id]||0)}</em></button>${o&&k.length?`<ul>${k.map(row).join('')}</ul>`:''}</li>`};
   $('t-title').textContent='Mon arbre, '+fmt(sess().reduce((a,s)=>a+s.min,0));$('plots').innerHTML=kids(null).map(row).join('');
+  const G=resume();$('w-res').hidden=!G||!!cur;if(G){$('g-path').textContent=path(catOf(G))||'À trier';$('g-name').textContent=get(G.act).name;$('g-note').textContent='Tu en étais là : '+G.note;$('g-go').textContent=opt.t?'Continuer '+opt.t+' min':'Continuer';$('g-go').dataset.go=G.act;$('g-no').dataset.s=G.id}
+  $('w-ob').hidden=!cur;if(cur){const O=objs().filter(o=>!o.done&&inCat(o.skill,cur));$('ob-title').textContent='Objectifs, '+get(cur).name;$('ob-cur').innerHTML=O.map(o=>objRow(o,tot)).join('')||'<li style="display:block" class="soft">Aucun objectif ici pour l’instant.</li>'}
+  chips('c-place',[[0,'Chez moi'],[1,'Dehors'],[2,'J’attends']],'p');
   $('p-title').textContent=cur?get(cur).name:'Tu t’ennuies ?';$('direct').hidden=!cur;$('direct').textContent=cur?'Lancer le chrono sans choisir d’activité':'';
   $('l-title').textContent=cur?'Dans '+get(cur).name:'Tout ce que je peux faire';list();
   chips('c-time',[[5,'5 min'],[15,'15'],[30,'30'],[60,'60'],[0,'Libre']],'t');chips('c-nrj',[[1,'À plat'],[2,'En forme']],'n');
@@ -224,6 +250,8 @@ const render=()=>{const T=get('timer'),run=view==='home'&&!!T;
   it=a=>`<li><div><span>${esc(a.name)}</span><button data-ed="${esc(a.id)}" aria-label="Modifier ${esc(a.name)}">${pen}</button></div></li>`,
   walk=p=>kids(p).map(s=>{const u=A.filter(a=>a.skill===s.id).map(it).join('')+walk(s.id);return`<li><div class="cat">${p?'':icon(s.id)}<span>${esc(s.name)}</span><button data-add="${esc(s.id)}" aria-label="Ajouter une activité dans ${esc(s.name)}">+</button><button data-sk="${esc(s.id)}" aria-label="Modifier ${esc(s.name)}">${pen}</button></div>${u?`<ul>${u}</ul>`:''}</li>`}).join(''),
   loose=A.filter(a=>!get(a.skill));$('acts').innerHTML=(loose.length?`<li><div class="cat"><span>À trier</span></div><ul>${loose.map(it).join('')}</ul></li>`:'')+walk(null)}
+ if(view==='obj'){const O=objs(),D=O.filter(o=>o.done).sort((a,b)=>b.done-a.done);$('ob-all').innerHTML=O.filter(o=>!o.done).map(o=>objRow(o,tot)).join('')||'<li style="display:block">Fixe un premier objectif, petit et vérifiable. Tu choisis son niveau, de commun à légendaire.</li>';
+  $('tr-title').textContent='Trophées, '+D.length;$('ob-done').innerHTML=D.map(o=>objRow(o,tot)).join('')||'<li style="display:block" class="soft">Tes objectifs réussis arriveront ici.</li>'}
  if(view==='log'){const S=sess(),D=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d}),key=d=>new Date(d).toDateString(),m=D.map(d=>S.filter(s=>key(s.at)===key(d)).reduce((a,s)=>a+s.min,0)),M=Math.max(30,...m);
   chips('c-per',[[1,'Aujourd’hui'],[7,'7 jours'],[0,'Tout']],'per');
   const from=opt.per===1?+D[6]:opt.per===7?+D[0]:0,ok=s=>s.at>=from,P=sums(ok),all=S.filter(ok).reduce((a,s)=>a+s.min,0);
@@ -231,11 +259,11 @@ const render=()=>{const T=get('timer'),run=view==='home'&&!!T;
   const bar=(p,d)=>kids(p).filter(s=>P[s.id]).sort((a,b)=>P[b.id]-P[a.id]).map(s=>`<div class="${d?'':'top'}" style="--d:${d}"><p><span>${esc(s.name)}</span><span>${fmt(P[s.id])}</span></p><i style="width:calc((100% + var(--d)*18px)*${P[s.id]/all})"></i></div>`+bar(s.id,d+1)).join('');
   $('bars').innerHTML=bar(null,0)||'<p class="soft">Rien sur cette période pour l’instant. Cinq minutes suffisent.</p>';
   $('week').innerHTML=D.map((d,i)=>`<div class="${i===6?'now':''}">${m[i]||''}<i style="height:${Math.max(2,m[i]/M*115)}px"></i>${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div>`).join('');
-  $('log').innerHTML=S.slice(0,100).map(s=>`<li><div>${esc(s.name)}, ${fmt(+s.min)}<small>${esc(path(catOf(s))||'À trier')}</small><small>${new Date(s.at).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${s.note?`<small>À reprendre : ${esc(s.note)}</small>`:''}</div><button data-x="${esc(s.id)}">Supprimer</button></li>`).join('')||'<li class="soft">Ta première séance apparaîtra ici.</li>'}
+  $('log').innerHTML=S.slice(0,100).map(s=>`<li>${FACES[s.mood]?`<span title="${FACES[s.mood][0]}" style="flex:none">${face(s.mood)}</span>`:''}<div>${esc(s.name)}, ${fmt(+s.min)}<small>${esc(path(catOf(s))||'À trier')}</small><small>${new Date(s.at).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>${s.note?`<small>${s.done?'Terminé':'À reprendre'} : ${esc(s.note)}</small>`:''}</div><button data-x="${esc(s.id)}">Supprimer</button></li>`).join('')||'<li class="soft">Ta première séance apparaîtra ici.</li>'}
 };
 const list=()=>{const q=$('q').value.trim().toLowerCase(),T=get('timer');$('todo').innerHTML=acts().filter(a=>inCat(a.skill,cur)).map(a=>({...a,p:path(a.skill)||'À trier'})).filter(a=>(a.name+' '+a.p).toLowerCase().includes(q)).sort((a,b)=>a.p.localeCompare(b.p,'fr')).map(a=>`<li><div>${esc(a.name)}<small>${esc(a.p)}</small></div><button class="go" data-go="${esc(a.id)}"${T?' disabled':''}>Lancer</button></li>`).join('')||'<li class="soft">Aucune activité ici.</li>'};
 const cats=(not,none)=>`<option value="">${none}</option>`+skills().filter(s=>!not||!chain(s.id).includes(not)).map(s=>[path(s.id),s.id]).sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([p,i])=>`<option value="${esc(i)}">${esc(p)}</option>`).join('');
-const openAct=(id,sk)=>{edit=id;const a=id?get(id):{skill:sk};$('a-skill').innerHTML=cats(null,'À trier');$('a-name').value=a.name||'';$('a-step').value=a.step||'';$('a-skill').value=get(a.skill)?a.skill:'';$('a-min').value=a.min||5;$('a-nrj').value=a.nrj||1;$('a-del').hidden=!id;$('d-act').showModal()};
+const openAct=(id,sk)=>{edit=id;const a=id?get(id):{skill:sk};$('a-skill').innerHTML=cats(null,'À trier');$('a-name').value=a.name||'';$('a-step').value=a.step||'';$('a-skill').value=get(a.skill)?a.skill:'';$('a-min').value=a.min||5;$('a-nrj').value=a.nrj||1;$('a-place').value=id?lieu({...a,id}):0;$('a-del').hidden=!id;$('d-act').showModal()};
 const openSk=(id,par)=>{edit=id;const s=id?get(id):{par};$('s-crop').innerHTML=ICONS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('s-par').innerHTML=cats(id,'Tout en haut');$('s-name').value=s.name||'';$('s-par').value=get(s.par)?s.par:'';$('s-crop').value=id?ICONS.indexOf(icoOf(id)):11;$('s-del').hidden=$('s-sub').hidden=$('s-ord').hidden=!id;if(!$('d-sk').open)$('d-sk').showModal()};
 const num=(i,a,b)=>Math.min(b,Math.max(a,Math.round(+$(i).value)||a));
 
@@ -250,27 +278,36 @@ $('acts').onclick=e=>{const d=e.target.closest('button')?.dataset||{};if(d.sk)op
 $('quick').onsubmit=e=>{e.preventDefault();const n=$('k-name').value.trim();if(!n)return;$('k-name').value='';save(uid('ac'),{kind:'ac',name:n,step:'',skill:'',min:5,nrj:1})};$('s-sub').onclick=()=>openSk(null,edit);$('newsk').onclick=()=>openSk(null);
 $('log').onclick=e=>{const x=e.target.dataset.x;if(x)del(x,'Séance supprimée.')};
 $('pause').onclick=()=>{const T=get('timer');save('timer',T.on?{...T,on:false,acc:elapsed(T)}:{...T,on:true,from:Date.now()})};
-const fix=()=>{const T=get('timer'),r=Math.min(600,Math.max(1,Math.round(elapsed(T)/60000))),o=[...new Set([T.t,...[15,30,45,60,90].filter(x=>x<r&&x>=(T.t||0)),r])].filter(x=>x&&x<=r).slice(0,5);$('e-fix').hidden=!(r>(T.t||60)+5);$('e-ch').innerHTML=o.map(x=>`<button type="button" data-m="${x}">${fmt(x)}</button>`).join('');return r};
+let mood=0;const moods=()=>{$('e-mood').innerHTML=[1,2,3].map(m=>`<button type="button" data-m="${m}" aria-pressed="${mood===m}" style="display:flex;align-items:center;justify-content:center;gap:8px">${face(m)}${FACES[m][0]}</button>`).join('')};
+$('e-mood').onclick=e=>{const b=e.target.closest('button');if(b){mood=mood===+b.dataset.m?0:+b.dataset.m;moods()}};
+const fix=()=>{moods();const T=get('timer'),r=Math.min(600,Math.max(1,Math.round(elapsed(T)/60000))),o=[...new Set([T.t,...[15,30,45,60,90].filter(x=>x<r&&x>=(T.t||0)),r])].filter(x=>x&&x<=r).slice(0,5);$('e-fix').hidden=!(r>(T.t||60)+5);$('e-ch').innerHTML=o.map(x=>`<button type="button" data-m="${x}">${fmt(x)}</button>`).join('');return r};
 $('e-ch').onclick=e=>{const m=e.target.dataset.m;if(m)$('e-min').value=m};
-$('stop').onclick=()=>{$('e-min').value=fix();$('e-note').value='';$('d-end').showModal()};
+$('stop').onclick=()=>{mood=0;$('e-min').value=fix();$('e-note').value='';$('d-end').showModal()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 const submit=(d,f)=>$(d).querySelector('form').onsubmit=e=>{e.preventDefault();f();$(d).close()};
-submit('d-end',()=>{const T=get('timer');if(!T)return;const a=get(T.act)||{name:'Activité',skill:''},s={kind:'se',act:T.act,skill:a.kind==='sk'?T.act:a.skill||'',name:a.name,min:num('e-min',1,600),note:$('e-note').value.trim(),at:Date.now()};
+submit('d-end',()=>{const T=get('timer');if(!T)return;const a=get(T.act)||{name:'Activité',skill:''},s={kind:'se',act:T.act,skill:a.kind==='sk'?T.act:a.skill||'',name:a.name,min:num('e-min',1,600),note:$('e-note').value.trim(),at:Date.now(),...(mood?{mood}:{})};
  save(uid('se'),s);save('timer',{kind:'timer',gone:true});toast('+'+fmt(s.min)+' : '+(chain(catOf(s)).map(i=>raw(i).name).join(', ')||'À trier'))});
+$('g-go').onclick=()=>start($('g-go').dataset.go,opt.t);$('g-no').onclick=()=>{const i=$('g-no').dataset.s,o=get(i);save(i,{...o,done:true});toast('Rangé.',()=>save(i,o))};
+const openOb=(id,sk)=>{edit=id;const o=id?get(id):{skill:sk,rar:0};$('o-skill').innerHTML=cats(null,'À trier');$('o-rar').innerHTML=RAR.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');$('o-name').value=o.name||'';$('o-skill').value=get(o.skill)?o.skill:'';$('o-rar').value=o.rar||0;$('o-h').value=o.h||'';$('o-del').hidden=!id;$('d-ob').showModal()};
+submit('d-ob',()=>{const o=edit?get(edit):{};save(edit||uid('ob'),{kind:'ob',name:$('o-name').value.trim()||'Sans nom',skill:$('o-skill').value,rar:+$('o-rar').value,h:Math.max(0,+$('o-h').value||0),at:o.at||Date.now(),done:o.done||0})});
+$('o-del').onclick=()=>{$('d-ob').close();del(edit,'Objectif supprimé.')};
+$('ob-new').onclick=()=>openOb(null,'');$('ob-add').onclick=()=>openOb(null,cur);
+let won=null;for(const i of['ob-cur','ob-run','ob-all','ob-done'])$(i).onclick=e=>{const d=e.target.closest('button')?.dataset||{};if(d.obEd)openOb(d.obEd);if(d.obOk){won=d.obOk;const o=get(won);$('w-gem').innerHTML=`<div class="bob">${gem(o.rar,120)}</div>`;$('w-rar').textContent=RAR[o.rar][0];$('w-name').textContent=o.name;$('d-win').showModal()}};
+submit('d-win',()=>{const o=get(won);save(won,{...o,done:Date.now()});toast('Trophée ajouté.',()=>save(won,o))});$('w-undo').onclick=()=>$('d-win').close();
 $('e-drop').onclick=()=>{$('d-end').close();del('timer','Séance jetée.')};
-submit('d-act',()=>save(edit||uid('ac'),{kind:'ac',name:$('a-name').value.trim()||'Sans nom',step:$('a-step').value.trim(),skill:$('a-skill').value,min:num('a-min',1,240),nrj:+$('a-nrj').value}));
+submit('d-act',()=>save(edit||uid('ac'),{kind:'ac',name:$('a-name').value.trim()||'Sans nom',step:$('a-step').value.trim(),skill:$('a-skill').value,min:num('a-min',1,240),nrj:+$('a-nrj').value,lieu:+$('a-place').value}));
 $('a-del').onclick=()=>{$('d-act').close();del(edit,'Activité supprimée.')};
 submit('d-sk',()=>save(edit||uid('sk'),{kind:'sk',name:$('s-name').value.trim()||'Sans nom',par:$('s-par').value,ico:+$('s-crop').value,o:edit?get(edit).o??99:Date.now()}));
 $('s-del').onclick=()=>{const id=edit,old=get(id),up=get(old.par)?old.par:'',n={},back={[id]:old};
- kids(id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,par:up}});acts().filter(a=>a.skill===id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,skill:up}});n[id]={...old,par:up,gone:true};
+ kids(id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,par:up}});acts().filter(a=>a.skill===id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,skill:up}});objs().filter(o=>o.skill===id).forEach(({id:k,...d})=>{back[k]=get(k);n[k]={...d,skill:up}});n[id]={...old,par:up,gone:true};
  $('d-sk').close();const c=Object.keys(n).length-1;many(n);toast(c?'Supprimée. Son contenu est monté d’un niveau.':'Catégorie supprimée.',()=>many(back))};
 $('s-ord').onclick=e=>{const v=+e.target.dataset.mv;if(!v)return;const L=kids(get(edit).par).map(k=>k.id),i=L.indexOf(edit),j=i+v;if(j<0||j>=L.length)return toast(v<0?'Déjà en premier.':'Déjà en dernier.');
  [L[i],L[j]]=[L[j],L[i]];const n={};L.forEach((k,o)=>n[k]={...get(k),o});$('d-sk').close();many(n);toast(get(edit).name+(v<0?' est monté.':' est descendu.'))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 const many=n=>{Object.assign(docs,n);Object.keys(n).forEach(k=>dirty[k]=1);LS('docs',docs);LS('dirty',dirty);Object.keys(n).forEach(push);render()};
-const restore=o=>{const n={};for(const [k,d] of Object.entries(o.docs||{})){if(!/^(sk|ac|se)-[\w-]+$/.test(k)||!d||!['sk','ac','se'].includes(d.kind))continue;
-  n[k]={...d};if(d.kind!=='sk')n[k].min=Math.min(600,Math.max(1,+d.min||1));if(d.kind==='se')n[k].at=+d.at||Date.now()}return n};
+const restore=o=>{const n={};for(const [k,d] of Object.entries(o.docs||{})){if(!/^(sk|ac|se|ob)-[\w-]+$/.test(k)||!d||!['sk','ac','se','ob'].includes(d.kind))continue;
+  n[k]={...d};if(d.kind==='ob'){n[k].rar=Math.min(4,Math.max(0,Math.round(+d.rar)||0));n[k].h=Math.max(0,+d.h||0)}else if(d.kind!=='sk')n[k].min=Math.min(600,Math.max(1,+d.min||1));if(d.kind==='se')n[k].at=+d.at||Date.now()}return n};
 const parse=t=>{const n={},st=[];let c=0;for(const l of t.split('\n')){if(!l.trim())continue;const ind=l.replace(/\t/g,'    ').search(/\S/),act=/^\s*[-*•]/.test(l),name=l.replace(/^\s*[-*•]?\s*/,'').trim().slice(0,60);if(!name)continue;
   while(st.length&&st[st.length-1].ind>=ind)st.pop();const p=st.length?st[st.length-1].id:'',same=e=>e.name.toLowerCase()===name.toLowerCase();
   if(act){if(!acts().some(a=>a.skill===p&&same(a)))n[uid('ac')+c++]={kind:'ac',name,step:'',skill:p,min:5,nrj:1};continue}
@@ -280,12 +317,12 @@ $('io').onclick=()=>{$('i-txt').value='';$('d-io').showModal()};
 $('d-io').querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('i-txt').value.trim();if(!t)return;let n;if(t[0]==='{'){try{n=restore(JSON.parse(t))}catch{return toast('Sauvegarde illisible : recopie-la en entier.')}}else n=parse($('i-txt').value);
  $('d-io').close();const k=Object.keys(n).length;if(k)many(n);toast(k?k+(k>1?' éléments importés.':' élément importé.'):'Rien de nouveau à importer.')};
 $('i-copy').onclick=async()=>{const o={...docs};delete o.timer;$('i-txt').value=JSON.stringify({potager:1,docs:o});$('i-txt').select();try{await navigator.clipboard.writeText($('i-txt').value);$('i-copy').textContent='Copié : colle-la dans Notes'}catch{$('i-copy').textContent='Copie le texte sélectionné ci-dessus'}};
-const F=['i-txt','e-min','e-note','a-name','a-step','a-skill','a-min','a-nrj','s-name','s-crop','s-par','k-name','q'];
-const boot=d=>{if(d?.view)view=d.view;cur=d?.cur||null;mark=1e9;quest=d?.quest||null;left=d?.left??2;render();
- if(d?.dlg){if(d.dlg==='d-act')openAct(d.edit);else if(d.dlg==='d-sk')openSk(d.edit);else if(d.dlg==='d-io')$('d-io').showModal();else if(get('timer')){fix();$('d-end').showModal()}}
+const F=['i-txt','e-min','e-note','a-name','a-step','a-skill','a-min','a-nrj','s-name','s-crop','s-par','k-name','q','a-place','o-name','o-skill','o-rar','o-h'];
+const boot=d=>{opt.p=opt.pl[slot()]??0;mood=d?.mood||0;if(d?.view)view=d.view;cur=d?.cur||null;mark=1e9;quest=d?.quest||null;left=d?.left??2;render();
+ if(d?.dlg){if(d.dlg==='d-act')openAct(d.edit);else if(d.dlg==='d-sk')openSk(d.edit);else if(d.dlg==='d-io')$('d-io').showModal();else if(d.dlg==='d-ob')openOb(d.edit);else if(d.dlg==='d-end'&&get('timer')){fix();$('d-end').showModal()}}
  if(d?.vals){F.forEach((f,i)=>{if(d.vals[i])$(f).value=d.vals[i]});if(view==='home')list()}
  setInterval(tick,500);connect()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,cur,quest,left,edit,dlg:document.querySelector('dialog[open]')?.id,vals:F.map(f=>$(f).value)}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,cur,mood,quest,left,edit,dlg:document.querySelector('dialog[open]')?.id,vals:F.map(f=>$(f).value)}));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
