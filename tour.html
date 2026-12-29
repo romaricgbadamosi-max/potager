@@ -29,6 +29,7 @@ canvas{display:block;margin:auto;image-rendering:pixelated;touch-action:manipula
 #dp{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px)}#dp button{touch-action:none;padding:0}
 #ab{display:flex;gap:12px;align-items:center}#ab button{width:78px;height:78px;border-radius:50%;font-size:26px;touch-action:none}
 #bag{max-height:230px;overflow:auto;border-top:4px solid var(--edge)}#deco .l{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}#deco button{padding:2px 4px;line-height:1}#deco i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-1px;border:2px solid #15171c}
+#art{position:fixed;inset:0;z-index:9;background:#101116;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));text-align:center}#art canvas{margin:0;border:8px solid #c88838;outline:4px solid #2b1e27;box-shadow:0 0 0 7px #ffe0a0,0 0 70px 16px rgba(255,200,110,.28)}#at{font-size:26px}#ax{min-width:140px}
 #gift{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}[hidden]{display:none!important}#gift button{padding:8px 4px;align-content:start}
 </style>
 <section class="win"><h1 class="bar"><span id="fname">La tour</span></h1>
@@ -42,10 +43,10 @@ canvas{display:block;margin:auto;image-rendering:pixelated;touch-action:manipula
 <section class="win"><h2 class="bar"><span>Mon étage</span></h2><div class="pad col"><p id="efl" class="soft"></p>
 <div class="row"><button id="furn" aria-pressed="false">Meubler</button><button id="dec">Décorer</button></div><button id="pal">Style tout fait suivant</button><button id="amb">Ambiance</button>
 <div class="row"><label class="file">Importer un tableau<input id="fimg" type="file" accept="image/*"></label><label class="file">Importer ma musique<input id="faud" type="file" accept="audio/*"></label></div>
-<button id="mus" aria-pressed="false">Musique</button></div></section>
+<button id="voir">Voir le tableau en grand</button><button id="mus" aria-pressed="false">Musique</button></div></section>
 <section class="win"><h2 class="bar"><span>La tour</span></h2><canvas id="t" width="160" height="150" aria-label="La tour vue de loin, une fenêtre allumée par étape réussie"></canvas><div class="pad"><button id="reset" style="width:100%">Tout recommencer</button></div></section>
 </div>
-</main>
+</main><div id="art" role="dialog" aria-modal="true" aria-label="Tableau en plein écran" hidden><canvas id="ac"></canvas><p id="at"></p><button id="ax">Fermer</button></div>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d',{willReadFrequently:true}),T=16,VW=160,VH=144,K='#2b1e27';
@@ -237,7 +238,7 @@ const look=()=>{if(cine){cine=Math.min(cine,1);return}if(edit)return place();if(
  if(S.f===0){if(y<2)return talk(x>=5&&x<=7?'« Tour de Winterwind. Chaque étage est un morceau appris. »':'Dehors, il pleut sur la ville.');return}
  const it=itemAt(x,y);if(it)return talk(it.k==='chat'?'Le chat te regarde, puis fait semblant de dormir.':F[it.k].n+'. '+RAR[F[it.k].r]+'.');
  if(y===2&&s>=3&&x===4)return talk('La lampe reste allumée tant que tu travailles.');if(y<=2&&s>=2&&x>=5&&x<=8){music(1);return talk(audio[S.f]?'C’est toi qui joues.':'Ton piano. Importe ton enregistrement et il jouera ici.')}
- if(y<2){if(x>=9&&x<=10)return talk(s>=4?(imgs[S.f]?'Le tableau que tu as choisi.':'« '+painting(fl().seed).n+' ». Personne ne sait qui l’a peint.'):s>=1?'Un cadre caché sous un drap. Encore un peu de travail avant de savoir.':'Il fait trop sombre pour voir.');if(x>=2&&x<=3)return talk({noir:'Des planches clouées. Un peu de jour passe entre elles.',pluie:'La pluie coule sur la vitre. La ville est grise.',lampe:'Quelques fenêtres allumées, au loin. Tu n’es pas seul à veiller.',soir:'Le soleil passe sous les nuages, juste avant la nuit.'}[amb()])}
+ if(y<2){if(x>=9&&x<=10)return s>=4?ouvre():talk(s>=1?'Un cadre caché sous un drap. Encore un peu de travail avant de savoir.':'Il fait trop sombre pour voir.');if(x>=2&&x<=3)return talk({noir:'Des planches clouées. Un peu de jour passe entre elles.',pluie:'La pluie coule sur la vitre. La ville est grise.',lampe:'Quelques fenêtres allumées, au loin. Tu n’es pas seul à veiller.',soir:'Le soleil passe sous les nuages, juste avant la nuit.'}[amb()])}
  if(x===11&&y===2&&s<5)return talk('La porte est fermée. Elle s’ouvrira quand le morceau sera appris.');if(s<1)talk('Des caisses, de la poussière. Tout est à faire.')};
 const place=()=>{const L=fl().items,i=itemAt(edit.x,edit.y);if(edit.k&&!solid(edit.x,edit.y)&&!(edit.x===p.x&&edit.y===p.y)&&!(edit.y===2&&(edit.x===1||edit.x===11))&&!(edit.y===3&&(edit.x===1||edit.x===11))){L.push({k:edit.k,x:edit.x,y:edit.y,...(edit.c!=null?{c:edit.c}:{})});edit.c=null;S.bag.splice(S.bag.indexOf(edit.k),1);edit.k=S.bag[0]||null}else if(!edit.k&&i){L.splice(L.indexOf(i),1);S.bag.push(i.k);edit.k=i.k;edit.c=i.c}else return talk(edit.k?'Pas de place ici.':'Rien à reprendre ici.');save();ui()};
 const moveCur=d=>{const[W,Hh]=dim(S.f);edit.x=Math.max(0,Math.min(W-1,edit.x+D[d][0]));edit.y=Math.max(2,Math.min(Hh-1,edit.y+D[d][1]))};
@@ -258,14 +259,14 @@ const press=d=>{if(say){$('say').click();return}if(edit)moveCur(d);else held=d};
 $('dp').querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};for(const v of['pointerup','pointerleave','pointercancel'])b.addEventListener(v,()=>held=null);b.oncontextmenu=e=>e.preventDefault()});
 $('A').onclick=look;const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
 addEventListener('keydown',e=>{if(KM[e.key]){e.preventDefault();if(!e.repeat||edit)press(KM[e.key])}else if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,label')){e.preventDefault();look()}});addEventListener('keyup',e=>{if(KM[e.key]===held)held=null});addEventListener('blur',()=>held=null);
-cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*VW+cam[0])/T|0,y=((e.clientY-b.top)/b.height*VH+cam[1])/T|0;if(edit){edit.x=x;edit.y=Math.max(2,y);return}
+cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*VW+cam[0])/T|0,y=((e.clientY-b.top)/b.height*VH+cam[1])/T|0;const wx=(e.clientX-b.left)/b.width*VW+cam[0],wy=(e.clientY-b.top)/b.height*VH+cam[1];if(!edit&&!cine&&fl()?.s>=4&&wx>142&&wx<174&&wy<15)return ouvre();if(edit){edit.x=x;edit.y=Math.max(2,y);return}
  if(solid(x,y)){const a=x-p.x,c=y-p.y;if(Math.abs(a)+Math.abs(c)<=2){p.d=Math.abs(a)>Math.abs(c)?a<0?'l':'r':c<0?'u':'d';return look()}}
  const Q=[[p.x,p.y,[]]],seen=new Set([p.x+','+p.y]);while(Q.length){const[i,j,w]=Q.shift();if(i===x&&j===y||(solid(x,y)&&Math.abs(i-x)+Math.abs(j-y)===1)){path=w;return}for(const d in D){const a=i+D[d][0],c=j+D[d][1],k=a+','+c;if(!seen.has(k)&&!solid(a,c)){seen.add(k);Q.push([a,c,[...w,d]])}}}};
 // ---------- interface
 const REV=['Tu arraches les planches. La pluie, la ville, un peu de jour.','Quelqu’un a monté un piano pendant la nuit.','Une lampe s’allume. Tu peux travailler tard.','Le drap tombe. Va voir le tableau !','Morceau appris. Le soleil entre, et la porte de l’étage suivant s’ouvre.'];
 const ui=()=>{const f=fl();$('fname').textContent=NOM[S.f];$('step').textContent=f?f.s<5?'Étape '+(f.s+1)+' sur 5 réussie':'Étage terminé':'Entre dans un étage';$('step').disabled=!f||f.s>4;$('small').disabled=!$('w-gift').hidden;
  $('efl').textContent=f?'Style : '+PRN[f.p%5]+'. '+(S.bag.length?S.bag.length+' meuble'+(S.bag.length>1?'s':'')+' à poser.':'Aucun meuble à poser.'):'Va dans un étage pour le décorer.';
- $('amb').textContent='Ambiance : '+(f?f.s<1?'le noir, pour l’instant':f.a?AMB[amb()]:'suit le morceau':'à choisir dans un étage');$('amb').disabled=!f||f.s<1;$('dec').disabled=!f;$('furn').disabled=$('pal').disabled=$('fimg').disabled=$('faud').disabled=!f;$('furn').setAttribute('aria-pressed',!!edit);$('furn').textContent=edit?'J’ai fini':'Meubler';$('A').textContent=edit?edit.k?'Poser':'Prendre':'Voir';
+ $('amb').textContent='Ambiance : '+(f?f.s<1?'le noir, pour l’instant':f.a?AMB[amb()]:'suit le morceau':'à choisir dans un étage');$('amb').disabled=!f||f.s<1;$('voir').disabled=!f||f.s<4;$('voir').textContent=f&&f.s<4?'Tableau encore sous le drap':'Voir le tableau en grand';$('dec').disabled=!f;$('furn').disabled=$('pal').disabled=$('fimg').disabled=$('faud').disabled=!f;$('furn').setAttribute('aria-pressed',!!edit);$('furn').textContent=edit?'J’ai fini':'Meubler';$('A').textContent=edit?edit.k?'Poser':'Prendre':'Voir';
  $('bag').hidden=!edit;$('bag').innerHTML=edit?'<button id="teint" class="go">Changer la couleur</button>'+S.bag.map((k,i)=>`<button data-k="${k}" aria-pressed="${edit.k===k&&S.bag.indexOf(k)===i}">${F[k].n}</button>`).join('')+`<button data-k="" aria-pressed="${!edit.k}">Reprendre un meuble</button>`:'';tower()};
 const show=()=>$('scr').scrollIntoView({block:'nearest'});
 $('step').onclick=()=>{const f=fl();f.s++;save();ui();show();say=null;talk(REV[f.s-1])};
@@ -281,10 +282,19 @@ $('all').onclick=()=>{S.bag=[...new Set([...S.bag,...KEYS])];save();ui();show();
 $('amb').onclick=()=>{const f=fl(),L=[null,...libres(f.s)];f.a=L[(L.indexOf(f.a??null)+1)%L.length];save();ui();show()};
 $('reset').onclick=()=>{if($('reset').dataset.ok){S=base();save();[1,2].forEach(loadImg);delete $('reset').dataset.ok;$('reset').textContent='Tout recommencer';go(1,5,6)}else{$('reset').dataset.ok=1;$('reset').textContent='Appuie encore pour confirmer'}};
 // ---------- tableau importé : réduit à 48 x 36 et 12 couleurs
-$('fimg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),i=new Image;await new Promise((a,b)=>{i.onload=a;i.onerror=b;i.src=u});const c=document.createElement('canvas');c.width=48;c.height=36;const x=c.getContext('2d'),q=Math.max(48/i.width,36/i.height);x.imageSmoothingQuality='high';x.drawImage(i,(48-i.width*q)/2,(36-i.height*q)/2,i.width*q,i.height*q);URL.revokeObjectURL(u);
- const d=x.getImageData(0,0,48,36),a=d.data,N=12,M=Array.from({length:N},(_,k)=>{const o=(k*149%1728)*4;return[a[o],a[o+1],a[o+2]]}),near=o=>{let b=0,m=1e9;for(let k=0;k<N;k++){const v=(a[o]-M[k][0])**2+(a[o+1]-M[k][1])**2+(a[o+2]-M[k][2])**2;if(v<m){m=v;b=k}}return b};
- for(let r=0;r<8;r++){const s=M.map(()=>[0,0,0,0]);for(let o=0;o<a.length;o+=4){const k=s[near(o)];k[0]+=a[o];k[1]+=a[o+1];k[2]+=a[o+2];k[3]++}s.forEach((k,j)=>{if(k[3])M[j]=[k[0]/k[3],k[1]/k[3],k[2]/k[3]]})}for(let o=0;o<a.length;o+=4){const k=M[near(o)];a[o]=k[0];a[o+1]=k[1];a[o+2]=k[2];a[o+3]=255}x.putImageData(d,0,0);
- fl().img=c.toDataURL();loadImg(S.f);save();show();say=null;talk(fl().s>=4?'Ton tableau est accroché.':'Ton tableau est prêt, sous le drap. Il apparaîtra à l’étape 4.')}catch{talk('Je n’arrive pas à lire cette image.')}};
+const reduit=(i,w,h,N)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),q=Math.max(w/i.width,h/i.height);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(i,(w-i.width*q)/2,(h-i.height*q)/2,i.width*q,i.height*q);
+ const d=x.getImageData(0,0,w,h),a=d.data,P=w*h,M=Array.from({length:N},(_,k)=>{const o=(k*7919%P)*4;return[a[o],a[o+1],a[o+2]]}),near=o=>{let b=0,m=1e9;for(let k=0;k<N;k++){const v=(a[o]-M[k][0])**2+(a[o+1]-M[k][1])**2+(a[o+2]-M[k][2])**2;if(v<m){m=v;b=k}}return b},st=4*Math.max(1,P/4000|0);
+ for(let r=0;r<8;r++){const s=M.map(()=>[0,0,0,0]);for(let o=0;o<a.length;o+=st){const k=s[near(o)];k[0]+=a[o];k[1]+=a[o+1];k[2]+=a[o+2];k[3]++}s.forEach((k,j)=>{if(k[3])M[j]=[k[0]/k[3],k[1]/k[3],k[2]/k[3]]})}
+ for(let o=0;o<a.length;o+=4){const k=M[near(o)];a[o]=k[0];a[o+1]=k[1];a[o+2]=k[2]}x.putImageData(d,0,0);return c.toDataURL()};
+// ---------- tableau en plein écran
+let art=null,avant=null;const cadre=()=>{if(!art)return;const w=art.width,h=art.height,q=devicePixelRatio||1,k=Math.min((innerWidth-64)*q/w,(innerHeight-190)*q/h),z=k>=2?Math.floor(k):k;$('ac').style.width=w*z/q+'px';$('ac').style.height=h*z/q+'px'};
+const ouvre=async()=>{const f=fl();if(!f||f.s<4)return;let src=painting(f.seed).c;if(f.img){try{const i=new Image;await new Promise((a,b)=>{i.onload=a;i.onerror=b;i.src=f.big||f.img});src=i}catch{src=imgs[S.f]||src}}
+ const c=$('ac');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);art=src;held=null;path=[];avant=document.activeElement;$('at').textContent=f.img?'Le tableau que tu as choisi':'« '+painting(f.seed).n+' »';$('art').hidden=false;cadre();$('ax').focus()};
+const ferme=()=>{art=null;$('art').hidden=true;avant?.focus?.()};
+$('art').onclick=ferme;$('voir').onclick=ouvre;addEventListener('resize',cadre);
+addEventListener('keydown',e=>{if(!art)return;e.stopImmediatePropagation();if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();ferme()}else if(e.key!=='F5')e.preventDefault()},true);
+$('fimg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),i=new Image;await new Promise((a,b)=>{i.onload=a;i.onerror=b;i.src=u});const k=Math.min(1,192/Math.max(i.width,i.height));fl().big=reduit(i,Math.max(1,Math.round(i.width*k)),Math.max(1,Math.round(i.height*k)),40);fl().img=reduit(i,48,36,12);URL.revokeObjectURL(u);
+ loadImg(S.f);save();show();say=null;talk(fl().s>=4?'Ton tableau est accroché.':'Ton tableau est prêt, sous le drap. Il apparaîtra à l’étape 4.')}catch{talk('Je n’arrive pas à lire cette image.')}};
 // ---------- musique : ton enregistrement, sinon une petite boucle inventée
 const audio={};let on=false,el=null,ac=null,beat=0,tm=0;
 const DB=f=>new Promise((a,b)=>{const r=indexedDB.open('tour',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onerror=b;r.onsuccess=()=>{const q=f(r.result.transaction('a','readwrite').objectStore('a'));q.onsuccess=()=>a(q.result);q.onerror=b}});
