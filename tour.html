@@ -42,8 +42,8 @@ canvas{display:block;margin:auto;image-rendering:pixelated;touch-action:manipula
 <button class="go" id="step" style="min-height:56px;font-size:28px"></button><button id="small">Petit objectif réussi</button><button id="all">Recevoir tous les meubles</button><button id="top">Aller voir le sommet</button></div></section>
 <section class="win"><h2 class="bar"><span>Mon étage</span></h2><div class="pad col"><p id="efl" class="soft"></p>
 <div class="row"><button id="furn" aria-pressed="false">Meubler</button><button id="dec">Décorer</button></div><button id="pal">Style tout fait suivant</button><button id="amb">Ambiance</button>
-<div class="row"><label class="file">Importer un tableau<input id="fimg" type="file" accept="image/*"></label><label class="file">Importer ma musique<input id="faud" type="file" accept="audio/*"></label></div>
-<button id="voir">Voir le tableau en grand</button><button id="mus" aria-pressed="false">Musique</button></div></section>
+<div class="row"><label class="file">Importer un tableau<input id="fimg" type="file" accept="image/*"></label><label class="file">Importer ma musique<input id="faud" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.flac,.mp4,.mov"></label></div>
+<p id="nmus" class="soft" style="overflow-wrap:anywhere"></p><button id="voir">Voir le tableau en grand</button><button id="mus" aria-pressed="false">Musique</button></div></section>
 <section class="win"><h2 class="bar"><span>La tour</span></h2><canvas id="t" width="160" height="150" aria-label="La tour vue de loin, une fenêtre allumée par étape réussie"></canvas><div class="pad"><button id="reset" style="width:100%">Tout recommencer</button></div></section>
 </div>
 </main><div id="art" role="dialog" aria-modal="true" aria-label="Tableau en plein écran" hidden><canvas id="ac"></canvas><p id="at"></p><button id="ax">Fermer</button></div>
@@ -266,7 +266,7 @@ cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*
 const REV=['Tu arraches les planches. La pluie, la ville, un peu de jour.','Quelqu’un a monté un piano pendant la nuit.','Une lampe s’allume. Tu peux travailler tard.','Le drap tombe. Va voir le tableau !','Morceau appris. Le soleil entre, et la porte de l’étage suivant s’ouvre.'];
 const ui=()=>{const f=fl();$('fname').textContent=NOM[S.f];$('step').textContent=f?f.s<5?'Étape '+(f.s+1)+' sur 5 réussie':'Étage terminé':'Entre dans un étage';$('step').disabled=!f||f.s>4;$('small').disabled=!$('w-gift').hidden;
  $('efl').textContent=f?'Style : '+PRN[f.p%5]+'. '+(S.bag.length?S.bag.length+' meuble'+(S.bag.length>1?'s':'')+' à poser.':'Aucun meuble à poser.'):'Va dans un étage pour le décorer.';
- $('amb').textContent='Ambiance : '+(f?f.s<1?'le noir, pour l’instant':f.a?AMB[amb()]:'suit le morceau':'à choisir dans un étage');$('amb').disabled=!f||f.s<1;$('voir').disabled=!f||f.s<4;$('voir').textContent=f&&f.s<4?'Tableau encore sous le drap':'Voir le tableau en grand';$('dec').disabled=!f;$('furn').disabled=$('pal').disabled=$('fimg').disabled=$('faud').disabled=!f;$('furn').setAttribute('aria-pressed',!!edit);$('furn').textContent=edit?'J’ai fini':'Meubler';$('A').textContent=edit?edit.k?'Poser':'Prendre':'Voir';
+ $('amb').textContent='Ambiance : '+(f?f.s<1?'le noir, pour l’instant':f.a?AMB[amb()]:'suit le morceau':'à choisir dans un étage');$('amb').disabled=!f||f.s<1;$('nmus').textContent=!f?'Entre dans un étage pour y mettre ta musique.':audio[S.f]?'Musique de cet étage : '+audio[S.f].nom:'Aucune musique importée ici.';$('voir').disabled=!f||f.s<4;$('voir').textContent=f&&f.s<4?'Tableau encore sous le drap':'Voir le tableau en grand';$('dec').disabled=!f;$('furn').disabled=$('pal').disabled=$('fimg').disabled=$('faud').disabled=!f;$('furn').setAttribute('aria-pressed',!!edit);$('furn').textContent=edit?'J’ai fini':'Meubler';$('A').textContent=edit?edit.k?'Poser':'Prendre':'Voir';
  $('bag').hidden=!edit;$('bag').innerHTML=edit?'<button id="teint" class="go">Changer la couleur</button>'+S.bag.map((k,i)=>`<button data-k="${k}" aria-pressed="${edit.k===k&&S.bag.indexOf(k)===i}">${F[k].n}</button>`).join('')+`<button data-k="" aria-pressed="${!edit.k}">Reprendre un meuble</button>`:'';tower()};
 const show=()=>$('scr').scrollIntoView({block:'nearest'});
 $('step').onclick=()=>{const f=fl();f.s++;save();ui();show();say=null;talk(REV[f.s-1])};
@@ -296,14 +296,35 @@ addEventListener('keydown',e=>{if(!art)return;e.stopImmediatePropagation();if(e.
 $('fimg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),i=new Image;await new Promise((a,b)=>{i.onload=a;i.onerror=b;i.src=u});const k=Math.min(1,192/Math.max(i.width,i.height));fl().big=reduit(i,Math.max(1,Math.round(i.width*k)),Math.max(1,Math.round(i.height*k)),40);fl().img=reduit(i,48,36,12);URL.revokeObjectURL(u);
  loadImg(S.f);save();show();say=null;talk(fl().s>=4?'Ton tableau est accroché.':'Ton tableau est prêt, sous le drap. Il apparaîtra à l’étape 4.')}catch{talk('Je n’arrive pas à lire cette image.')}};
 // ---------- musique : ton enregistrement, sinon une petite boucle inventée
-const audio={};let on=false,el=null,ac=null,beat=0,tm=0;
-const DB=f=>new Promise((a,b)=>{const r=indexedDB.open('tour',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onerror=b;r.onsuccess=()=>{const q=f(r.result.transaction('a','readwrite').objectStore('a'));q.onsuccess=()=>a(q.result);q.onerror=b}});
-for(const f of[1,2])try{DB(s=>s.get(f)).then(b=>{if(b)audio[f]=URL.createObjectURL(b)}).catch(()=>{})}catch{}
+const audio={};let on=false,ac=null,beat=0,tm=0,src=null,tour=0;const el=new Audio;el.loop=true;el.setAttribute('playsinline','');
+// un silence de 0,05 s : le jouer pendant un appui autorise le lecteur sur iPhone
+const muet=(()=>{const n=400,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt());w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+let libre=false;const contexte=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}return ac};
+const libere=()=>{contexte();if(libre||!el.paused)return;libre=true;el.src=muet;el.play().catch(()=>{libre=false})};
+const DB=f=>new Promise((a,b)=>{const r=indexedDB.open('tour',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onerror=b;r.onsuccess=()=>{try{const q=f(r.result.transaction('a','readwrite').objectStore('a'));q.onsuccess=()=>a(q.result);q.onerror=b}catch(e){b(e)}}});
+const EXT={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'video/mp4',mov:'video/quicktime',aac:'audio/aac',wav:'audio/wav',aif:'audio/aiff',aiff:'audio/aiff',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg',caf:'audio/x-caf',webm:'audio/webm'};
+const range=(f,d,type,nom)=>{if(audio[f])URL.revokeObjectURL(audio[f].u);audio[f]={d,nom,u:URL.createObjectURL(new Blob([d],{type}))}};
+for(const f of[1,2])try{DB(s=>s.get(f)).then(async b=>{if(!b||audio[f])return;b instanceof Blob?range(f,await b.arrayBuffer(),b.type,b.name||'enregistrement'):range(f,b.d,b.type,b.nom);ui()}).catch(()=>{})}catch{}
+const decode=d=>new Promise((a,b)=>{const c=contexte();if(!c)return b(new Error('contexte'));const r=c.decodeAudioData(d.slice(0),a,e=>b(e||new Error('format')));r?.catch?.(b)});
+// lit la musique d'un étage. Réponse : ok, attente (il faut un appui) ou format (fichier illisible)
+const joue=async f=>{const A=audio[f],n=++tour;src?.stop();src=null;el.pause();if(!A.buf){try{el.src=A.u;await el.play();return'ok'}catch(e){if(n!==tour)return'ok';if(e.name==='NotAllowedError')return'attente';if(e.name==='AbortError')return'ok'}
+  try{A.buf=await decode(A.d)}catch{return'format'}}
+ if(n!==tour||!on)return'ok';src=ac.createBufferSource();src.buffer=A.buf;src.loop=true;src.connect(ac.destination);src.start();if(ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);return ac.state==='running'?'ok':'attente'};
 const CH=[[220,262,330,440],[175,220,262,349],[131,196,262,330],[165,208,247,330]];
-const tickM=()=>{if(!on||el||!ac)return;const c=CH[(beat/8|0)%4],n=[0,1,2,3,2,1,2,1][beat%8],o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime;o.type='triangle';o.frequency.value=c[n]*(S.f===9?2:1);v.gain.setValueAtTime(.0001,q);v.gain.linearRampToValueAtTime(.09,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+1.1);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+1.2);beat++};
-const music=force=>{if(force)on=true;if(el){el.pause();el=null}clearInterval(tm);$('mus').setAttribute('aria-pressed',on);$('mus').textContent=on?'Couper la musique':'Musique';if(!on)return;if(audio[S.f]){el=new Audio(audio[S.f]);el.loop=true;el.play().catch(()=>{});return}try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();tm=setInterval(tickM,280)}catch{}};
-$('mus').onclick=()=>{on=!on;music()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&el)el.pause();else if(el)el.play().catch(()=>{});if(ac)document.hidden?ac.suspend():ac.resume()});
-$('faud').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;audio[S.f]=URL.createObjectURL(f);DB(s=>s.put(f,S.f)).catch(()=>{});show();music(1);say=null;talk('Ta musique habite maintenant cet étage.')};
+const tickM=()=>{if(!on||audio[S.f]||!ac)return;const c=CH[(beat/8|0)%4],n=[0,1,2,3,2,1,2,1][beat%8],o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime;o.type='triangle';o.frequency.value=c[n]*(S.f===9?2:1);v.gain.setValueAtTime(.0001,q);v.gain.linearRampToValueAtTime(.09,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+1.1);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+1.2);beat++};
+let att=false;const bouton=()=>{$('mus').setAttribute('aria-pressed',on);$('mus').textContent=att?'Appuie ici pour lancer la musique':on?'Couper la musique':'Musique';$('mus').classList.toggle('go',att)};
+const music=async force=>{if(force)on=true;tour++;src?.stop();src=null;el.pause();clearInterval(tm);att=false;bouton();if(!on)return'ok';contexte();if(audio[S.f]){const f=S.f,r=await joue(f);if(f!==S.f)return r;att=r==='attente';bouton();return r}tm=setInterval(tickM,280);return'ok'};
+$('mus').onclick=async()=>{on=att||!on;const r=await music();if(r==='format')talk(illisible(audio[S.f].nom))};
+const illisible=n=>'Cet appareil ne sait pas lire « '+n+' ». Essaie en MP3, M4A ou WAV.';
+addEventListener('pointerup',e=>{if(att&&!e.target.closest('#mus'))music()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){el.pause();ac?.suspend()}else if(on)music()});
+$('faud').onclick=libere;
+$('faud').onchange=async e=>{const F0=e.target.files[0],f=S.f;if(!F0)return;const nom=F0.name,x=nom.split('.').pop().toLowerCase();show();say=null;$('say').hidden=true;$('nmus').textContent='Je lis « '+nom+' »…';let d;
+ try{d=await F0.arrayBuffer()}catch{e.target.value='';ui();return talk('Le fichier n’a pas pu être ouvert. S’il est dans iCloud, télécharge-le d’abord dans l’app Fichiers.')}e.target.value='';
+ const type=F0.type||EXT[x]||'audio/mpeg',old=audio[f];delete audio[f];range(f,d,type,nom);let r=S.f===f?await music(1):'ok';
+ if(r==='format'){URL.revokeObjectURL(audio[f].u);if(old){audio[f]=null;range(f,old.d,type,old.nom)}else delete audio[f];music();ui();return talk(illisible(nom))}
+ let garde=true;try{await DB(s=>s.put({d,type,nom},f))}catch{garde=false}ui();
+ talk((r==='attente'?'Ta musique est prête. Touche l’écran pour la lancer.':'Ta musique habite maintenant cet étage. Si tu n’entends rien, monte le son et coupe le mode silencieux.')+(garde?'':' Elle est trop lourde pour être gardée : il faudra l’importer à nouveau.'))};
 // ---------- la tour vue de loin
 const tg=$('t').getContext('2d');const tower=()=>{};
 const far=()=>{X=tg;const t2=t;['#2c313d','#3c4350','#555d6a','#78808a'].forEach((c,i)=>{R(0,i*38,160,38,c);if(i)for(let y=0;y<6;y++)for(let x=y%2;x<160;x+=2)if((x+y*3)%6<6-y)R(x,i*38-1-y,1,1,c)});ell(128,30,17,17,null,'#e8dcc8');for(let x=0;x<160;x++){const h=40+Math.abs((x*.8)%60-30)|0;R(x,150-h,1,h,'#4a515e');R(x,150-h,1,h>58?10:3,'#c4c8cc')}R(0,136,160,14,'#d4d8da');
