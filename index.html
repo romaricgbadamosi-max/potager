@@ -77,7 +77,7 @@ label{display:block;margin-top:14px;margin-bottom:4px}
 <section class="win"><h2 class="bar"><span>7 derniers jours</span></h2><div class="pad"><div id="week"></div><p class="soft" style="margin-top:8px">En minutes</p></div></section>
 <section class="win"><h2 class="bar"><span>Séances</span></h2><div class="pad"><ul class="list" id="log"></ul></div></section></main>
 
-<nav id="nav"><button data-v="home">Accueil</button><button data-v="acts">Arbre</button><button data-v="obj">Objectifs</button><button data-v="log">Journal</button></nav>
+<nav id="nav"><button data-v="home">Accueil</button><button data-v="acts">Arbre</button><button data-v="obj">Objectifs</button><button data-v="log">Journal</button><button id="n-tour">Tour</button></nav>
 <div id="toast" role="status" hidden></div>
 <style>
 #nav{position:fixed;inset:auto 0 0;z-index:5;background:#12052b;display:flex;justify-content:center;gap:6px;padding:10px 8px 12px}#nav button{flex:1 1 auto;padding:2px 4px;font-size:clamp(18px,5.6vw,23px);max-width:190px;background:#4b2a94;color:#f1e6ff;border-color:#8a55f0}#nav [aria-current=page]{background:#f1e6ff;color:#12052b}
@@ -95,7 +95,7 @@ dialog{border:4px solid var(--edge);background:var(--win);color:var(--ink);width
 <dialog id="d-io"><form><h2 class="bar"><span>Importer ou sauvegarder</span></h2><label for="i-txt">Colle ici une liste ou une sauvegarde</label><textarea id="i-txt" rows="9" placeholder="Musique
   Piano
     Oreille musicale
-      - Sonofield"></textarea><p class="soft" style="margin-top:8px">Décale chaque sous-catégorie. Un tiret au début d’une ligne en fait une activité.</p><div class="row"><button class="go">Importer</button><button type="button" data-close>Fermer</button></div><button type="button" id="i-copy" style="margin-top:12px;width:100%">Copier ma sauvegarde</button></form></dialog>
+      - Sonofield"></textarea><p class="soft" style="margin-top:8px">Décale chaque sous-catégorie. Un tiret au début d’une ligne en fait une activité.</p><div class="row"><button class="go">Importer</button><button type="button" data-close>Fermer</button></div><p class="soft" style="margin-top:16px">Pour changer de téléphone : un seul fichier, avec le potager et la tour. Les musiques de la tour sont à importer à nouveau.</p><div class="row"><button type="button" id="i-file" style="flex:1">Enregistrer un fichier</button><button type="button" id="i-open" style="flex:1">Ouvrir un fichier</button></div><input type="file" id="i-in" accept=".json,application/json,text/plain" hidden><button type="button" id="i-copy" style="margin-top:12px;width:100%">Copier ma sauvegarde</button></form></dialog>
 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -176,7 +176,8 @@ const busy={};
 const push=async id=>{if(!col||busy[id]||!dirty[id])return;busy[id]=1;const d=docs[id],s=JSON.stringify(d);
  try{await col.doc(id).set(JSON.parse(s));if(JSON.stringify(docs[id])===s)delete dirty[id];LS('dirty',dirty);busy[id]=0;if(dirty[id])push(id);else net()}
  catch(e){busy[id]=0;net('Pas encore synchronisé : gardé sur cet appareil.')}};
-const save=(id,d)=>{docs[id]=d;dirty[id]=1;LS('docs',docs);LS('dirty',dirty);push(id);render()};
+const tel=()=>{if(!window.Telephone)return;const T=get('timer');try{window.Telephone.chrono(JSON.stringify(T?{nom:get(T.act)?.name||'Activité',on:!!T.on,from:T.from,acc:T.acc,t:+T.t||0,rem:+opt.rem||0}:{}))}catch{}};
+const save=(id,d)=>{if(id==='timer')setTimeout(tel);docs[id]=d;dirty[id]=1;LS('docs',docs);LS('dirty',dirty);push(id);render()};
 const net=(m='')=>{$('net').textContent=m};
 const connect=async()=>{if(!window.claude)return net('Tes données restent sur cet appareil. Sauvegarde-les de temps en temps dans Arbre.');
  const t=setTimeout(()=>net('Synchronisation indisponible pour l’instant : tout est gardé sur cet appareil.'),10000);
@@ -230,7 +231,7 @@ const cells=(n,auj)=>Array.from({length:60},(_,i)=>`<i class="${i<n?(auj&&i===n-
 const start=(id,t)=>{const a=get(id);if(!a)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
  rung=false;mark=0;try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}quest=null;seen=[];left=2;only=null;view='home';save('timer',{kind:'timer',act:id,t,from:Date.now(),acc:0,on:true,...cible(id)});scrollTo(0,0)};
 const elapsed=T=>T.acc+(T.on?Math.max(0,Date.now()-T.from):0);
-const beep=()=>{try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}catch{}};
+const beep=()=>{if(window.Telephone)return;try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}catch{}};
 let drawn='';
 const tick=()=>{const T=get('timer');if(!T)return;const e=Math.floor(elapsed(T)/1000),g=T.t*60,s=g?Math.abs(g-e):e,over=g&&e>=g;
  $('clock').textContent=(over&&s?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -284,11 +285,12 @@ const openAct=(id,sk)=>{edit=id;const a=id?get(id):{skill:sk};$('a-skill').inner
 const openSk=(id,par)=>{edit=id;const s=id?get(id):{par};$('s-crop').innerHTML=ICONS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('s-par').innerHTML=cats(id,'Tout en haut');$('s-name').value=s.name||'';$('s-par').value=get(s.par)?s.par:'';$('s-crop').value=id?ICONS.indexOf(icoOf(id)):11;$('s-del').hidden=$('s-sub').hidden=$('s-ord').hidden=!id;if(!$('d-sk').open)$('d-sk').showModal()};
 const num=(i,a,b)=>Math.min(b,Math.max(a,Math.round(+$(i).value)||a));
 
+$('n-tour').onclick=()=>{location.href='tour.html'};
 $('nav').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render();scrollTo(0,0)}};
 $('draw').onclick=()=>{only=cur;pickOne()};$('direct').onclick=()=>start(cur,opt.t);$('q').oninput=list;
 const go=c=>{cur=c||null;quest=null;seen=[];left=2;$('q').value='';render()};
 $('todo').onclick=e=>{const d=e.target.closest('button')?.dataset||{};if(d.go)start(d.go,tps(get(d.go)));if(d.see){quest=d.see;render();$('pick').scrollIntoView({block:'nearest'})}};
-$('rem').onchange=()=>{opt.rem=+$('rem').value;mark=1e9;LS('opt',opt)};
+$('rem').onchange=()=>{opt.rem=+$('rem').value;mark=1e9;LS('opt',opt);tel()};
 $('plots').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id===cur?get(cur).par:b.dataset.id)};
 $('quest').onclick=e=>{const i=e.target.id;if(i==='q-go')start(quest,tps(get(quest)));if(i==='q-5')start(quest,5);if(i==='q-re'){left--;pickOne()}if(i==='q-no'){quest=null;render()}};
 $('acts').onclick=e=>{const d=e.target.closest('button')?.dataset||{};if(d.sk)openSk(d.sk);if(d.ed)openAct(d.ed);if(d.wake)veille(d.wake,0);if(d.add)openAct(null,d.add)};
@@ -352,12 +354,21 @@ const parse=t=>{const n={},st=[];let c=0;for(const l of t.split('\n')){if(!l.tri
 $('io').onclick=()=>{$('i-txt').value='';$('d-io').showModal()};
 $('d-io').querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('i-txt').value.trim();if(!t)return;let n;if(t[0]==='{'){try{n=restore(JSON.parse(t))}catch{return toast('Sauvegarde illisible : recopie-la en entier.')}}else n=parse($('i-txt').value);
  $('d-io').close();const k=Object.keys(n).length;if(k)many(n);toast(k?k+(k>1?' éléments importés.':' élément importé.'):'Rien de nouveau à importer.')};
+const TK='tour-proto2',tourOk=o=>o&&typeof o.fl==='object'&&Array.isArray(o.et)&&o.et.length>0&&o.et.every(e=>Array.isArray(e.r)&&e.r.every(r=>o.fl[r]?.N>0&&Array.isArray(o.fl[r].items)))&&!!o.som&&Array.isArray(o.bag)?o:null;
+$('i-file').onclick=async()=>{const o={...docs};delete o.timer;let tour=null;try{tour=JSON.parse(localStorage.getItem(TK))}catch{}const txt=JSON.stringify({potager:1,docs:o,tour}),d=new Date(),nom='potager-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+ if(window.Telephone)return window.Telephone.enregistre(nom,txt);
+ const f=new File([txt],nom,{type:'application/json'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('i-file').textContent='Fichier enregistré'};
+$('i-open').onclick=()=>$('i-in').click();
+$('i-in').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o,n;try{o=JSON.parse(await f.text());if(!o.potager)throw 0;n=restore(o)}catch{$('d-io').close();return toast('Ce fichier n’est pas une sauvegarde du potager.')}
+ const T=tourOk(o.tour);let old=null;try{old=localStorage.getItem(TK);if(T)localStorage.setItem(TK,JSON.stringify(T))}catch{}$('d-io').close();const k=Object.keys(n).length;if(k)many(n);
+ toast((k?k+(k>1?' éléments importés.':' élément importé.'):'Rien de nouveau dans le potager.')+(T?' La tour aussi.':''),T&&old?()=>{localStorage.setItem(TK,old);toast('Ta tour d’avant est revenue.')}:null,'Garder l’ancienne tour')};
 $('i-copy').onclick=async()=>{const o={...docs};delete o.timer;$('i-txt').value=JSON.stringify({potager:1,docs:o});$('i-txt').select();try{await navigator.clipboard.writeText($('i-txt').value);$('i-copy').textContent='Copié : colle-la dans Notes'}catch{$('i-copy').textContent='Copie le texte sélectionné ci-dessus'}};
 const F=['i-txt','e-min','e-note','a-name','a-step','a-skill','a-min','a-nrj','s-name','s-crop','s-par','k-name','q','a-place','o-name','o-skill','o-rar','o-h','a-desc','a-dur','o-steps','ri-act','ri-an','ri-dur'];
 const boot=d=>{opt.p=opt.pl[slot()]??0;mood=d?.mood||0;verd=d?.verd||0;if(d?.view)view=d.view;cur=d?.cur||null;mark=1e9;quest=d?.quest||null;left=d?.left??2;render();
  if(d?.dlg){if(d.dlg==='d-act')openAct(d.edit);else if(d.dlg==='d-sk')openSk(d.edit);else if(d.dlg==='d-io')$('d-io').showModal();else if(d.dlg==='d-ob')openOb(d.edit);else if(d.dlg==='d-ri')openRi(d.edit);else if(d.dlg==='d-end'&&get('timer')){fix();$('d-end').showModal()}}
  if(d?.vals){F.forEach((f,i)=>{if(d.vals[i])$(f).value=d.vals[i]});if(view==='home')list()}
- setInterval(tick,500);connect()};
+ setInterval(tick,500);connect();tel()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,cur,mood,verd,quest,left,edit,dlg:document.querySelector('dialog[open]')?.id,vals:F.map(f=>$(f).value)}));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(boot):boot(hot?.data);

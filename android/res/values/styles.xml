@@ -1,0 +1,1 @@
+<resources><style name="Potager" parent="android:Theme.Material.NoActionBar"><item name="android:colorPrimaryDark">#2a1258</item><item name="android:navigationBarColor">#2a1258</item><item name="android:windowBackground">@color/fond</item><item name="android:colorAccent">#8a55f0</item></style><color name="fond">#2a1258</color></resources>

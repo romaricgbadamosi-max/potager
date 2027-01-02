@@ -47,7 +47,7 @@ canvas{display:block;margin:auto;image-rendering:pixelated;touch-action:manipula
 <div class="row"><button id="furn" aria-pressed="false">Meubler</button><button id="dec">Décorer</button></div><button id="pal">Style tout fait suivant</button><button id="amb">Ambiance</button>
 <div class="row"><label class="file">Importer un tableau<input id="fimg" type="file" accept="image/*"></label><label class="file">Importer ma musique<input id="faud" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.flac,.mp4,.mov"></label></div>
 <p id="nmus" class="soft" style="overflow-wrap:anywhere"></p><button id="voir">Voir le tableau en grand</button><button id="mus" aria-pressed="false">Musique</button></div></section>
-<section class="win"><h2 class="bar"><span>La tour</span></h2><canvas id="t" width="160" height="150" aria-label="La tour vue de loin, une fenêtre par pièce"></canvas><div class="pad col" id="plan"></div><div class="pad"><button id="reset" style="width:100%">Tout recommencer</button></div></section>
+<section class="win"><h2 class="bar"><span>La tour</span></h2><canvas id="t" width="160" height="150" aria-label="La tour vue de loin, une fenêtre par pièce"></canvas><div class="pad col" id="plan"></div><div class="pad"><button id="pot" style="width:100%;margin-bottom:10px">Retour au Potager</button><button id="reset" style="width:100%">Tout recommencer</button></div></section>
 </div>
 </main><div id="ed" role="dialog" aria-modal="true" aria-labelledby="edt" hidden><form class="win"><h2 class="bar"><span id="edt"></span></h2><div class="pad col" id="edc"></div></form></div><div id="art" role="dialog" aria-modal="true" aria-label="Tableau en plein écran" hidden><canvas id="ac"></canvas><p id="at"></p><button id="ax">Fermer</button></div>
 <script>
@@ -338,6 +338,7 @@ $('ed').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('en').va
  else{if(i==null){neuf=true;i=S.id++;S.fl[i]=piece(n,N,fo);S.et.find(x=>x.id===dans).r.push(i)}else{const f=S.fl[i],a=etDe(i);Object.assign(f,{n,N,k,s:ET5(k,N)});if(f.fo!==fo){f.fo=fo;const[w,h]=[FO[fo][1],FO[fo][2]];f.items=f.items.filter(o=>o.x<w&&o.y<h||(S.bag.push(o.k),false));if(S.f===i&&(p.x>=w||p.y>=h))go(i,1,3)}if(a.id!==dans){a.r=a.r.filter(r=>r!==i);S.et.find(x=>x.id===dans).r.push(i)}}}
  save();fermeE();if(neuf){const lieu=g==='e'?-i:-dans,x=g==='e'?1:px(pal(-dans).r.indexOf(i));show();say=null;go(lieu,x,3,'u');talk(g==='e'?'Un nouvel étage : « '+n+' ». Le mur marqué d’un + attend sa première pièce.':'« '+n+' » a maintenant sa porte. Entre.')}else{if(S.f<0){const[w]=dim(S.f);if(p.x>=w-1)go(S.f,1,3)}ui()}};
 addEventListener('keydown',e=>{if(E&&e.key==='Escape')fermeE()});
+$('pot').hidden=!!window.claude;$('pot').onclick=()=>{location.href='index.html'};
 $('amb').onclick=()=>{const f=fl(),L=[null,...libres(f.s)];f.a=L[(L.indexOf(f.a??null)+1)%L.length];save();ui();show()};
 $('reset').onclick=()=>{if($('reset').dataset.ok){S=base();save();for(const k in audio)delete audio[k];DB(s=>s.clear()).catch(()=>{});Object.keys(imgs).forEach(k=>delete imgs[k]);delete $('reset').dataset.ok;$('reset').textContent='Tout recommencer';go(0,6,7,'u')}else{$('reset').dataset.ok=1;$('reset').textContent='Appuie encore : tout sera effacé'}};
 // ---------- tableau importé : réduit à 48 x 36 et 12 couleurs
